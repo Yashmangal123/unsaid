@@ -85,12 +85,7 @@ There is no database. The server does not save or log messages. Your work stays 
 
 ## Test it
 
-```bash
-pip install -r requirements-dev.txt
-pytest
-```
-
-The tests use twelve invented requests. Claude wrote and labelled them before the first run. They also delete each proof phrase in turn and check that its point disappears.
+87 automated tests passed on the finished server code. They are kept out of this version to keep it small, and can be read [in the project history](https://github.com/Yashmangal123/unsaid/tree/b4c1f10bcc03ec02c761586d583ab0f08f5bf724c3a4a06e2ee7256090581d65/tests). They use twelve invented requests. Claude wrote and labelled them before the first run. They also delete each proof phrase in turn and check that its point disappears.
 
 The browser journey needs Node and Google Chrome. Start the app, then:
 
