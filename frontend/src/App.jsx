@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { post } from "./api.js";
+import Logo from "./Logo.jsx";
 import * as storage from "./storage.js";
 import StepFinish from "./StepFinish.jsx";
 import StepReview from "./StepReview.jsx";
@@ -111,7 +112,7 @@ export default function App() {
     <div className={`app on-${step}`}>
       <header className="top">
         <div className="wrap">
-          <h1><span>Un</span>said</h1>
+          <Logo />
           <nav aria-label="Steps">
             <ol>
               {STEPS.map(([id, name], i) => (
@@ -133,29 +134,29 @@ export default function App() {
           <div className="start">
           <form className="paste" onSubmit={start} noValidate>
             <h2>What did your client leave out?</h2>
-            <label htmlFor="request">Paste their message</label>
+            <label htmlFor="request">Client message</label>
             <textarea id="request" rows={7} value={draft} maxLength={MAX} aria-describedby="request-help" aria-invalid={!!error}
-              placeholder="Hi! I need a nice website…" onChange={(e) => { setDraft(e.target.value); setError(""); }} />
+              placeholder="Paste an email or chat message" onChange={(e) => { setDraft(e.target.value); setError(""); }} />
             {draft.length > MAX * 0.9 && <p className="why">{MAX - draft.length} characters left.</p>}
             {error && <p className="error" role="alert">{error}</p>}
-            {changed && <p className="note">You changed the message. Reviewing it again clears your answers and guesses.</p>}
+            {changed && <p className="note">Reviewing again clears your answers.</p>}
             <div className="actions">
               <button type="submit" className="main" disabled={busy}>{busy ? "Reading the message…" : review ? "Review again" : "Find what they missed"}</button>
               {review && <button type="button" className="plain" onClick={startOver}>Start over</button>}
             </div>
-            <p className="examples">Or try an example:{" "}
+            <p className="examples"><span>Examples</span>
               {EXAMPLES.map(([name, text]) => (
-                <button key={name} type="button" className="link" onClick={() => { setDraft(text); setError(""); }}>{name}</button>
+                <button key={name} type="button" className="chip" onClick={() => { setDraft(text); setError(""); }}>{name}</button>
               ))}
             </p>
             <p id="request-help" className="why">
-              The text goes to this site's server and, when AI is on, to Google's Gemini. The server does not save it. Your work is kept in this browser until you choose “Start over”.
+              Messages may be read by Google Gemini. Unsaid does not store them on its server.
             </p>
           </form>
           <aside>
             <p className="said">“Build a modern website quickly”</p>
             <ul>{SHOWN.map(([name, kind]) => <li key={name} className={kind}>{name}</li>)}</ul>
-            <p><b>One decision said, two half-said, nine left out.</b> Unsaid takes you through the gaps one at a time and writes the questions for your client.</p>
+            <p>1 of 12 decisions made</p>
           </aside>
           </div>
         )}
@@ -167,7 +168,6 @@ export default function App() {
             removed={removed} setRemoved={setRemoved} brief={brief} setBrief={setBrief} onContinue={() => go("review")} />
         )}
       </main>
-      <footer className="wrap why">Unsaid can miss things or misread a phrase. Read the brief before you send it.</footer>
     </div>
   );
 }

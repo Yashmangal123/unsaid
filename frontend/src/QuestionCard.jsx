@@ -59,7 +59,7 @@ export default function QuestionCard({ d, place, choice, saving, onAsk, onTold, 
 
       {knows && (
         <fieldset>
-          <legend>What is the answer?</legend>
+          <legend>Answer</legend>
           <div className="options">
             {[...options, { letter: "", said: "something else" }].map((o) => (
               <label key={o.letter} className={letter === o.letter ? "on" : ""}>
@@ -70,14 +70,13 @@ export default function QuestionCard({ d, place, choice, saving, onAsk, onTold, 
           </div>
           {letter !== null && (
             <>
-              <label htmlFor="detail">{option && !option.detail ? "Anything to add (optional)" : option ? "Add the detail" : "Type the answer"}</label>
+              <label htmlFor="detail">{option && !option.detail ? "Detail (optional)" : option ? "Detail" : "Answer"}</label>
               <input id="detail" value={detail} maxLength={200} onChange={(e) => { setDetail(e.target.value); setHint(""); }} />
               {hint && <p className="error" role="alert">{hint}</p>}
               <div className="actions">
                 <button type="button" disabled={saving} onClick={told}>The client told me this</button>
                 <button type="button" className="plain" disabled={saving} onClick={guess}>This is my guess</button>
               </div>
-              <p className="why">A guess is marked as yours and still counts until the client agrees.</p>
             </>
           )}
         </fieldset>
@@ -86,7 +85,7 @@ export default function QuestionCard({ d, place, choice, saving, onAsk, onTold, 
       <div className="card-nav">
         <button type="button" className="link" onClick={onBack} disabled={!onBack}>Back</button>
         {(choice.asked || answer || d.guess) && <button type="button" className="link" onClick={onUndo}>Clear my choice</button>}
-        <button type="button" className="link" onClick={onNext}>Skip for now</button>
+        <button type="button" className="link" onClick={onNext}>Skip</button>
       </div>
     </section>
   );

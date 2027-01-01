@@ -57,7 +57,6 @@ export default function StepReview({ review, edits, saving, update, onFinish }) 
   const openSmall = () => { setSkipped([]); setCurrent((small.find((x) => !handled(x)) ?? small[0]).id); };
 
   const settled = core.length - r.guess_count;
-  const blocks = core.filter((x) => x.status !== "Confirmed" && x.stake === "blocks the start").length;
   const toAsk = r.decisions.filter((x) => edits.ask.includes(x.id) && x.status !== "Confirmed").length;
   const left = gaps.filter((x) => !handled(x)).length;
   const smallOpen = small.filter((x) => !handled(x)).length;
@@ -84,6 +83,17 @@ export default function StepReview({ review, edits, saving, update, onFinish }) 
   const open = (x) => x.status !== "Confirmed" && !x.guess;
 
   return (
+    <>
+      <section className="count">
+        <p className="big" aria-live="polite" key={r.guess_count}>{r.guess_count === 0 ? "No guesses left" : `${r.guess_count} ${r.guess_count === 1 ? "guess" : "guesses"}`}</p>
+        <div className="bar" role="img" aria-label={`${settled} of ${core.length} core decisions settled`}>
+          {core.map((x) => <i key={x.id} title={`${x.label}: ${x.status}`} className={`${x.status.toLowerCase()} ${x.id === current ? "here" : ""}`} />)}
+        </div>
+        {r.fits > 1 && (r.builders.length > 1
+          ? <button type="button" className="link" onClick={() => setCurrent(INTRO)}>{fitsText(r.fits)}</button>
+          : <p>{fitsText(r.fits)}</p>)}
+        {review.mode === "rules" && <p className="mode">Basic mode: AI is off, so some details may be missed.</p>}
+      </section>
     <div className="desk">
       <div className="col-left">
         <section className="message">
@@ -95,30 +105,6 @@ export default function StepReview({ review, edits, saving, update, onFinish }) 
             <li><span className="swatch confirmed" /> Confirmed</li>
             <li><span className="swatch unclear" /> Too vague</li>
             {r.unread.length > 0 && <li><span className="swatch unread-key" /> Not used, so check it</li>}
-          </ul>
-          <p className="why">Click a marked phrase to cross it out and see what depended on it.</p>
-          {review.mode === "rules" && (
-            <p className="mode"><b>Basic mode.</b> The AI step is not available, so only common English phrases were recognised. Check the message for anything missed.</p>
-          )}
-        </section>
-
-        <section className="count">
-          <p className="big" aria-live="polite" key={r.guess_count}>{r.guess_count === 0 ? "No guesses left" : `${r.guess_count} ${r.guess_count === 1 ? "guess" : "guesses"}`}</p>
-          <p>{r.guess_count === 0
-            ? "All twelve core decisions are settled."
-            : `${settled} of ${core.length} decisions are settled.${blocks ? ` ${blocks} of the gaps ${blocks === 1 ? "blocks" : "block"} the start.` : ""}`}</p>
-          {r.fits > 1 && (
-            <p className="fit-line">{fitsText(r.fits)}. {r.builders.length > 1 && <button type="button" className="link" onClick={() => setCurrent(INTRO)}>See two of them</button>}</p>
-          )}
-          <ul className="tiles">
-            {core.map((x) => (
-              <li key={x.id}>
-                <button type="button" className={`tile ${x.status.toLowerCase()}`} aria-current={x.id === current || undefined} onClick={() => setCurrent(x.id)} {...hover(x.id)}>
-                  {x.label}<span className="sr">: {x.status}</span>
-                  <small>{x.guess ? "your guess" : x.status === "Confirmed" ? "" : edits.ask.includes(x.id) ? "to ask" : ""}</small>
-                </button>
-              </li>
-            ))}
           </ul>
         </section>
       </div>
@@ -135,7 +121,7 @@ export default function StepReview({ review, edits, saving, update, onFinish }) 
         ) : (
           <section className="card">
             <h2 tabIndex={-1} ref={doneRef}>{gaps.length === 0 ? "They settled every core decision" : current !== SMALL_DONE ? "That was the last gap" : "Smaller details done"}</h2>
-            <p className="heard">{toAsk ? `You have ${toAsk} ${toAsk === 1 ? "question" : "questions"} for the client.` : "You have not picked any questions, so the message will use the most urgent ones."}{left > 0 && toAsk > 0 && ` You skipped ${left}. Choose its tile to come back to it.`}</p>
+            <p className="heard">{toAsk ? `You have ${toAsk} ${toAsk === 1 ? "question" : "questions"} for the client.` : "The message will use the most urgent questions."}{left > 0 && toAsk > 0 && ` ${left} skipped.`}</p>
             <div className="choices">
               <button type="button" className="big-choice" onClick={onFinish}>Write the message</button>
               {smallOpen > 0 && <button type="button" className="big-choice plain" onClick={openSmall}>Go through {smallOpen} smaller {smallOpen === 1 ? "detail" : "details"}</button>}
@@ -144,22 +130,22 @@ export default function StepReview({ review, edits, saving, update, onFinish }) 
         )}
 
         <section className="packs">
-          <h2>Smaller details for this project</h2>
+          <h2>Smaller details</h2>
           {r.packs.filter((p) => p.relevant).map((p) => (
             <details key={p.id} className="pack">
               <summary>
                 <b>{p.name}</b>{" "}
-                <span className="why">{p.open ? `${r.decisions.filter((x) => x.pack === p.id && x.status !== "Confirmed").length} open, because of ${p.because}` : "Closed by you"}</span>
+                <span className="why">{p.open ? `${r.decisions.filter((x) => x.pack === p.id && x.status !== "Confirmed").length} open` : "Closed by you"}</span>
               </summary>
               {p.open && <ul className="pack-list">{r.decisions.filter((x) => x.pack === p.id).map(line)}</ul>}
-              <button type="button" className="link" onClick={() => togglePack(p.id)}>{p.open ? "This does not apply, close it" : "Open it again"}</button>
+              <button type="button" className="link" onClick={() => togglePack(p.id)}>{p.open ? "Does not apply" : "Open it again"}</button>
             </details>
           ))}
         </section>
       </div>
 
       <section className="paper">
-        <h2>Your brief so far</h2>
+        <h2>Brief</h2>
         {group("Confirmed", "agreed", shown.filter((x) => x.status === "Confirmed"))}
         {group("Your guesses", "guessed", shown.filter((x) => x.guess))}
         {group("To ask", "toask", shown.filter((x) => open(x) && edits.ask.includes(x.id)))}
@@ -167,5 +153,6 @@ export default function StepReview({ review, edits, saving, update, onFinish }) 
         <button type="button" className="wide" onClick={onFinish}>{toAsk ? `Send ${toAsk} ${toAsk === 1 ? "question" : "questions"}` : "Go to the message"}</button>
       </section>
     </div>
+    </>
   );
 }

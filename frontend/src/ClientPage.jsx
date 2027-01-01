@@ -29,7 +29,7 @@ export default function ClientPage({ keys }) {
       <header>
         <div>
           <h1>{questions ? `${questions.length} quick ${questions.length === 1 ? "question" : "questions"} about your project` : "Questions about your project"}</h1>
-          <p>Tap your answers, then send the line at the bottom back to your builder.</p>
+          <p>Tap your answers, then send your reply to your builder.</p>
         </div>
       </header>
       <main>
@@ -60,7 +60,7 @@ export default function ClientPage({ keys }) {
               <CopyButton text={line}>Copy my reply</CopyButton>
               {line && navigator.share && <button type="button" className="plain" onClick={() => navigator.share({ text: line }).catch(() => {})}>Share</button>}
             </div>
-            <p className="why">Nothing is sent or saved by this page. Skip anything you are not sure about.</p>
+            <p className="why">Nothing is stored on this page.</p>
           </section>
         )}
       </main>

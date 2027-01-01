@@ -36,27 +36,22 @@ export default function StepFinish({ r, asked, sent, setSent, onReply, extra, se
         {r.client_message ? (
           <>
             <p className="why">
-              {asked === 0 && "These are the most urgent questions still open."}
-              {asked > 5 && `You picked ${asked} questions. A short message is easier to answer, so the five most urgent go first.`}
-              {asked > 0 && asked <= 5 && "These are the questions you picked, most urgent first."}
+              {asked > 5 && `The 5 most urgent of your ${asked} questions.`}
             </p>
             <div className="bubble out"><pre tabIndex={0} aria-label="Message for the client">{message}</pre></div>
-            {/^(localhost|127\.)/.test(location.hostname) && <p className="why">This link opens only on your own computer until the site is online.</p>}
             <div className="right">
-              <a className="link" href={clientLink(shownKeys)} target="_blank" rel="noreferrer">See what they will see</a>
+              <a className="link" href={clientLink(shownKeys)} target="_blank" rel="noreferrer">Preview client page</a>
               <CopyButton text={message} onCopied={() => { setSent({ keys: shownKeys, text: r.client_message }); setNotes(null); }}>Copy message</CopyButton>
             </div>
           </>
         ) : <p>There is nothing left to ask.</p>}
 
         <form onSubmit={readReply}>
-          <label htmlFor="reply">When they reply, paste it here</label>
+          <label htmlFor="reply">Client reply</label>
           <div className="bubble in">
             <textarea id="reply" rows={3} maxLength={3000} value={reply} placeholder="1B, 2A 14 February, 3B" onChange={(e) => setReply(e.target.value)} />
           </div>
-          <p className="why">{sent && sent.text !== r.client_message
-            ? "The numbers will be matched to the message you last copied."
-            : "It can arrive days later. Your work stays in this browser."}</p>
+          {sent && sent.text !== r.client_message && <p className="why">Matched to the message you last copied.</p>}
           <button type="submit" disabled={!reply.trim() || !keys.length}>Update the brief</button>
         </form>
         {notes && (
@@ -76,12 +71,12 @@ export default function StepFinish({ r, asked, sent, setSent, onReply, extra, se
           <CopyButton text={(brief?.text ?? r.brief) + (edited ? EDITED : "")}>Copy brief</CopyButton>
         </div>
         {stale && (
-          <p className="note">The decisions changed after you edited this. <button type="button" className="link" onClick={() => setBrief(null)}>Load the new brief and lose my edits</button></p>
+          <p className="note">The decisions have changed since your edit. <button type="button" className="link" onClick={() => setBrief(null)}>Replace my edits</button></p>
         )}
-        <label htmlFor="brief" className="why">Type in it to change anything. Your typing is not checked against the client's message.</label>
+        <label htmlFor="brief" className="sr">Brief, editable</label>
         <textarea id="brief" value={brief?.text ?? r.brief} rows={Math.min(34, (brief?.text ?? r.brief).split("\n").length + 2)}
           onChange={(e) => setBrief({ text: e.target.value, from: brief?.from ?? r.brief })} />
-        {edited && <p className="why">The copy will say that you edited it. {!stale && <button type="button" className="link" onClick={() => setBrief(null)}>Undo my edits</button>}</p>}
+        {edited && <p className="why">Edited by you. {!stale && <button type="button" className="link" onClick={() => setBrief(null)}>Undo my edits</button>}</p>}
 
         <div className="doc-top">
           <h2>Deliverables</h2>

@@ -50,7 +50,7 @@ await guesses("6 guesses");
 await card("What “done” means");
 await press("Ask the client");
 await card("Who approves");
-await press("Skip for now");
+await press("Skip");
 await card("Visual style");
 await press("I have an answer");
 await p.getByLabel("something else").check();
@@ -60,7 +60,7 @@ await p.fill("#detail", "white and green");
 await press("This is my guess");
 await card("Technical limits");
 await guesses("6 guesses"); // a guess still counts
-await press("Skip for now");
+await press("Skip");
 await card("Purpose and audience");
 await press("Ask the client");
 await card("That was the last gap");
