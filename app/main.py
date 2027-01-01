@@ -37,6 +37,7 @@ class Answer(BaseModel):
     key: str = Field(max_length=80)
     letter: str = Field(max_length=1)
     detail: str = Field(default="", max_length=300)
+    told: bool = False  # the builder recorded it, and it did not come from a pasted reply
 
 
 class AssessIn(BaseModel):
@@ -46,6 +47,7 @@ class AssessIn(BaseModel):
     answers: dict[str, Answer] = {}
     guesses: dict[str, str] = {}
     closed_packs: list[str] = Field(default=[], max_length=20)
+    ask: list[str] = Field(default=[], max_length=40)  # decisions the builder chose to ask about
 
 
 class ReplyIn(BaseModel):
@@ -84,7 +86,7 @@ def review(body: ReviewIn, request: Request):
 def reassess(body: AssessIn):
     proposals = [p.model_dump() for p in body.proposals if p.decision in DECISIONS]
     return assess(body.text, proposals, body.struck, {k: a.model_dump() for k, a in body.answers.items()},
-                  {k: v[:500] for k, v in body.guesses.items() if k in DECISIONS}, body.closed_packs)
+                  {k: v[:500] for k, v in body.guesses.items() if k in DECISIONS}, body.closed_packs, body.ask)
 
 
 @app.post("/api/reply")

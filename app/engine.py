@@ -7,7 +7,7 @@ from .proof import check, hedge, sentences, vague_word
 MAX_QUESTIONS = 5
 
 
-def assess(text: str, proposals: list[dict], struck=(), answers=None, guesses=None, closed_packs=()) -> dict:
+def assess(text: str, proposals: list[dict], struck=(), answers=None, guesses=None, closed_packs=(), ask=()) -> dict:
     answers, guesses = answers or {}, {k: v.strip() for k, v in (guesses or {}).items() if v.strip()}
     visible = _cross_out(text, struck)
     points, dropped = check(proposals, visible)
@@ -33,9 +33,10 @@ def assess(text: str, proposals: list[dict], struck=(), answers=None, guesses=No
         if is_open:
             active += ids
 
-    decisions = [_decide(d, points, replied.get(d), guesses.get(d)) for d in active]
+    decisions = [_decide(d, points, replied.get(d), guesses.get(d), kinds) for d in active]
     unsettled = [d for d in decisions if d["status"] != "Confirmed"]
-    questions = _questions(unsettled, kinds)
+    chosen = [d for d in unsettled if d["id"] in ask]
+    questions = _questions(chosen or unsettled)
     core = [d for d in decisions if d["pack"] is None]
 
     return {
@@ -62,13 +63,14 @@ def _cross_out(text: str, struck) -> str:
     return "".join(chars)
 
 
-def _decide(decision_id: str, points: list[dict], reply: dict | None, guess: str | None) -> dict:
+def _decide(decision_id: str, points: list[dict], reply: dict | None, guess: str | None, kinds: set) -> dict:
     mine = [p for p in points if p["decision"] == decision_id]
     out = {"id": decision_id, "label": DECISIONS[decision_id]["label"], "pack": PACK_OF.get(decision_id),
            "stake": DECISIONS[decision_id]["stake"], "status": "Missing", "value": None,
-           "proof": [], "source": None, "reason": None, "guess": guess}
+           "proof": [], "source": None, "reason": None, "guess": guess,
+           "why": DECISIONS[decision_id]["why"], "ask": _question_for(decision_id, kinds), "order": ask_order(decision_id)}
     if reply:
-        out.update(status=reply["status"], value=reply["value"], proof=[reply["proof"]], source="reply", reason=reply["reason"])
+        out.update(status=reply["status"], value=reply["value"], proof=[reply["proof"]], source=reply["source"], reason=reply["reason"])
     elif mine:
         unclear = [p for p in mine if p["status"] == "Unclear"]
         out.update(status="Unclear" if unclear else "Confirmed",
@@ -84,36 +86,37 @@ def _read_answer(decision_id: str, answer: dict) -> dict | None:
     question = get_question(answer["key"])
     if not question or question["decision"] != decision_id:
         return None
+    detail = (answer.get("detail") or "").strip()
     option = next((o for o in question["options"] if o["letter"] == answer["letter"]), None)
     if option is None:
-        return None
-    detail = (answer.get("detail") or "").strip()
-    base = re.sub(r"\s*\(please.*?\)", "", option["text"])
-    if detail and re.match(r"(by a fixed date|a fixed amount|something else|another way|somewhere else|other details)$", base):
-        value = detail
-    else:
-        value = f"{base}: {detail}" if detail else base
+        if answer["letter"] or not detail:
+            return None
+        option = {"said": "", "replace": True}  # an answer in the client's own words
+    value = detail if detail and option["replace"] else f"{option['said']}: {detail}" if detail else option["said"]
     status, reason = "Confirmed", None
     if option.get("open"):
         status, reason = "Unclear", "The client has not decided yet."
     elif option.get("detail") and not detail:
         status, reason = "Unclear", "The client chose this but left out the detail."
     elif detail and (word := vague_word(decision_id, detail) or hedge(detail)):
-        status, reason = "Unclear", f"“{word}” in the reply is too vague to build from."
+        status, reason = "Unclear", f"“{word}” in the answer is too vague to build from."
     return {"status": status, "value": value, "reason": reason, "opens": option.get("opens", []),
-            "proof": f"{answer['letter']}{': ' + detail if detail else ''}"}
+            "source": "told" if answer.get("told") else "reply",
+            "proof": ": ".join(x for x in (answer["letter"], detail) if x)}
 
 
-def _questions(unsettled: list[dict], kinds: set) -> list[dict]:
+def _question_for(decision_id: str, kinds: set) -> dict:
+    variant = next((k for k in DECISIONS[decision_id].get("variants", {}) if k in kinds), None)
+    return get_question(f"{decision_id}:{variant}" if variant else decision_id)
+
+
+def _questions(unsettled: list[dict]) -> list[dict]:
     out = []
-    for d in sorted(unsettled, key=lambda d: ask_order(d["id"]))[:MAX_QUESTIONS]:
-        variants = DECISIONS[d["id"]].get("variants", {})
-        variant = next((k for k in variants if k in kinds), None)
-        question = get_question(f"{d['id']}:{variant}" if variant else d["id"])
+    for d in sorted(unsettled, key=lambda d: d["order"])[:MAX_QUESTIONS]:
         said = ""
         if d["status"] == "Unclear" and d["source"] == "request" and not d["guess"]:
             said = "You said " + " and ".join(f"“{q}”" for q in d["proof"][:2]) + ". "
-        out.append({**question, "question": said + question["question"], "stake": d["stake"]})
+        out.append({**d["ask"], "question": said + d["ask"]["question"], "stake": d["stake"]})
     return out
 
 
@@ -149,7 +152,7 @@ def _checklist(points, replied, guesses) -> list[str]:
 def _brief(decisions: list[dict]) -> str:
     # A phrase such as "I'll send the photos" is the client speaking, so it stays in quotation marks.
     said = lambda v: f"“{v}”" if re.match(r"(i|we)\b", v, re.I) else v
-    settled = [f"- {d['label']}: {said(d['value'])}" for d in decisions if d["status"] == "Confirmed"]
+    settled = [f"- {d['label']}: {said(d['value'])}{' (told to the builder)' if d['source'] == 'told' else ''}" for d in decisions if d["status"] == "Confirmed"]
     guessed = [f"- {d['label']}: {d['guess']}" for d in decisions if d["guess"]]
     open_ = [f"- {d['label']}: To be confirmed" for d in decisions if d["status"] != "Confirmed" and not d["guess"]]
     parts = ["PROJECT BRIEF", "", "Confirmed by the client", *(settled or ["- Nothing yet"])]

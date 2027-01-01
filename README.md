@@ -25,14 +25,18 @@ Google uses free-tier Gemini requests to improve its products. Use a paid-tier k
 
 ## What it does
 
-1. **Finds the points in the message.** Each one is shown with the client's exact words.
-2. **Labels twelve core decisions** as Confirmed, Unclear or Missing, and counts the guesses.
-3. **Opens follow-up details only when they matter**: orders, online payment, accounts, personal data, content and language, launch.
-4. **Lets you test the proof.** Click a marked phrase to cross it out. The label that relied on it changes at once.
-5. **Writes a client message** with at most five questions, most urgent first. The client can answer "1B, 2A 14 February".
-6. **Reads that reply** and updates the brief.
-7. **Keeps your guesses apart from the client's decisions.** A guess you type is marked as yours and still counts as a guess.
-8. **Gives you a brief and a deliverables checklist** to edit and copy.
+**Step 1, Paste.** Paste the client's message.
+
+**Step 2, What they missed**
+- Labels twelve core decisions as Confirmed, Unclear or Missing, with the client's exact words as proof, and counts the guesses.
+- Takes you through the gaps one at a time and says why each one matters. For each, you ask the client, record what the client told you, or write your own guess. A guess is marked as yours and still counts.
+- Opens smaller details only when they matter: orders, online payment, accounts, personal data, content and language, launch.
+- Lets you test the proof. Click a marked phrase to cross it out, and the label that relied on it changes at once.
+
+**Step 3, Send and finish**
+- Writes a client message with at most five questions, most urgent first. The client can answer "1B, 2A 14 February".
+- Reads that reply and updates the brief.
+- Gives you a brief you can type into, and a deliverables checklist, both ready to copy.
 
 ## How it works
 
@@ -61,7 +65,7 @@ The AI only proposes points. Plain Python code decides the labels, so the same p
 | `app/rules.py` | The same job without AI, in English |
 | `app/proof.py` | The proof tests |
 | `app/engine.py` | Labels, count, questions, reply reader, brief and checklist |
-| `app/decisions.json` | The 36 decisions and their questions |
+| `app/decisions.json` | The 36 decisions, their questions and why each one matters |
 | `frontend/` | Source of the React page |
 
 There is no database. The server does not save or log messages. Your work stays in your browser's local storage until you press "Start over".
@@ -103,4 +107,4 @@ Import the repository at https://vercel.com/new and deploy. Vercel finds the app
 
 ## Disclosure
 
-Claude (Anthropic) was used heavily: it wrote the code, tests and documents under Yash Mangal's direction. Gemini (Google) is the AI step inside the product. The libraries are FastAPI, Uvicorn, Pydantic, HTTPX, React, Vite and pytest, and Playwright for the browser check. No template or earlier code was reused.
+Claude (Anthropic) was used heavily: it wrote the code, tests and documents under Yash Mangal's direction. Gemini (Google) is the AI step inside the product. The libraries are FastAPI, Uvicorn, Pydantic, HTTPX, React, Vite and pytest, and Playwright for the browser check. The fonts are Schibsted Grotesk and Source Sans 3, under the SIL Open Font License. No template or earlier code was reused.

@@ -93,3 +93,31 @@ def test_every_question_can_be_answered():
         assert 2 <= len(d["options"]) <= 4
         for v in [d["id"], *(f"{d['id']}:{x}" for x in d.get("variants", {}))]:
             assert get_question(v)["options"]
+
+
+def test_answer_recorded_by_the_builder_is_kept_apart_from_a_reply():
+    r = run(answers={"deadline": {"key": "deadline", "letter": "A", "detail": "14 February", "told": True}})
+    d = next(d for d in r["decisions"] if d["id"] == "deadline")
+    assert (d["status"], d["value"], d["source"]) == ("Confirmed", "14 February", "told")
+    assert "Deadline: 14 February (told to the builder)" in r["brief"]
+
+
+def test_answer_in_own_words_passes_the_same_vague_word_check():
+    own = lambda text: run(answers={"deadline": {"key": "deadline", "letter": "", "detail": text, "told": True}})
+    status = lambda r: next(d["status"] for d in r["decisions"] if d["id"] == "deadline")
+    assert status(own("the day before Holi")) == "Confirmed"
+    assert status(own("soon")) == "Unclear"
+    assert status(own("")) == "Unclear"  # falls back to the client's "ASAP"
+
+
+def test_builder_chooses_what_to_ask():
+    assert [q["decision"] for q in run(ask=["visual_style", "purpose"])["questions"]] == ["visual_style", "purpose"]
+    assert len(run(ask=[d["id"] for d in run()["decisions"]])["questions"]) == 5
+
+
+def test_every_decision_says_why_it_matters_and_reads_well_in_a_brief():
+    for d in DECISIONS.values():
+        assert d["why"]
+        for key in [d["id"], *(f"{d['id']}:{v}" for v in d.get("variants", {}))]:
+            for o in get_question(key)["options"]:
+                assert not {"you", "your", "me"} & set(o["said"].replace(",", "").split()), o

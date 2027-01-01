@@ -1,5 +1,5 @@
 // Work is kept in this browser only, because a client may take days to reply.
-const KEY = "unsaid-v1";
+const KEY = "unsaid-v2";
 
 export function load() {
   try {
