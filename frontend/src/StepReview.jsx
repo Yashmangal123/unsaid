@@ -98,7 +98,6 @@ export default function StepReview({ review, edits, saving, update, onEdit, onBa
         {r.fits > 1 && (r.builders.length > 1
           ? <button type="button" className="link" onClick={() => show(INTRO, true)}>{fitsText(r.fits)}</button>
           : <p>{fitsText(r.fits)}</p>)}
-        {review.mode === "rules" && <p className="mode">Basic mode: AI is off, so some details may be missed.</p>}
       </section>
     <div className="desk">
       <div className="col-left">

@@ -5,7 +5,7 @@ from math import prod
 from .decision_map import CORE_IDS, DECISIONS, PACK_OF, PACKS, ask_order, get_question
 from .proof import check, hedge, sentences, vague_word
 
-MAX_QUESTIONS = 10  # the client link holds at most 10 question names, see app/main.py
+MAX_QUESTIONS = 5  # the client gets the five most urgent questions; the brief lists the rest
 
 
 def assess(text: str, proposals: list[dict], struck=(), answers=None, guesses=None, closed_packs=(), ask=()) -> dict:
