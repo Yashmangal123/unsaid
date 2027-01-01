@@ -34,7 +34,7 @@ Google uses free-tier Gemini requests to improve its products. Use a paid-tier k
 
 ## What it does
 
-The steps go in order, with Back and Next. The logo returns to the first page and keeps your work.
+The steps go in order. Use Next, or the step names at the top. On the Project brief page, Back returns to the review. The logo returns to the first page and keeps your work.
 
 **Step 1, Client request.** Paste the client's message.
 
