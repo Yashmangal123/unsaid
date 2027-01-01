@@ -47,7 +47,7 @@ The steps go in order, with Back and Next. The logo returns to the first page an
 - **Edit** changes the client's message if they change their mind. Other answers stay. New wording about a decision replaces an old answer to it.
 
 **Step 3, Project brief**
-- Writes a client message with every open question, most urgent first, in a list that opens. The client can type "1B, 2A 14 February" or open the link and tap the answers.
+- Writes a client message with up to ten open questions, most urgent first, in a list that opens. If more are open, the message says how many are left for the brief. The client can type "1B, 2A 14 February" or open the link and tap the answers.
 - Reads that reply and updates the brief.
 - Gives you a brief you can type into, and a deliverables checklist, both ready to copy.
 

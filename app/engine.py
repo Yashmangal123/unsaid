@@ -50,7 +50,7 @@ def assess(text: str, proposals: list[dict], struck=(), answers=None, guesses=No
         "fits": _projects_that_fit(core),
         "builders": _two_builders(core),
         "questions": questions,
-        "client_message": _message(questions),
+        "client_message": _message(questions, len(chosen or unsettled) - len(questions)),
         "checklist": _checklist(points, replied, guesses),
         "brief": _brief(decisions),
         "unread": _unread(visible, points, dropped),
@@ -115,7 +115,7 @@ def _question_for(decision_id: str, kinds: set) -> dict:
 
 def _questions(unsettled: list[dict]) -> list[dict]:
     out = []
-    for d in sorted(unsettled, key=lambda d: d["order"])[:MAX_QUESTIONS]:
+    for d in sorted(unsettled, key=lambda d: d["order"])[:MAX_QUESTIONS]:  # the rest are listed in the brief
         said = ""
         if d["status"] == "Unclear" and d["source"] == "request" and not d["guess"]:
             said = "You said " + " and ".join(f"“{q}”" for q in d["proof"][:2]) + ". "
@@ -144,7 +144,7 @@ def _two_builders(core: list[dict]) -> list[dict]:
     return out[:4]
 
 
-def _message(questions: list[dict]) -> str:
+def _message(questions: list[dict], left: int = 0) -> str:
     if not questions:
         return ""
     many = len(questions) > 1
@@ -154,6 +154,8 @@ def _message(questions: list[dict]) -> str:
         lines.append(f"{i}. {q['question']}")
         lines += [f"   {o['letter']}) {o['text']}" for o in q["options"]]
         lines.append("")
+    if left:
+        lines.append(f"{left} more {'question is' if left == 1 else 'questions are'} still open. The brief lists them, and they can be asked after these.")
     return "\n".join(lines).strip()
 
 
