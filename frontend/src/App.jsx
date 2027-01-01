@@ -7,7 +7,7 @@ import StepReview from "./StepReview.jsx";
 
 const MAX = 6000;
 const EMPTY = { struck: [], answers: {}, guesses: {}, closed_packs: [], ask: [] };
-const STEPS = [["paste", "Request"], ["review", "Review"], ["finish", "Brief"]];
+const STEPS = [["paste", "Client request"], ["review", "Gap review"], ["finish", "Project brief"]];
 
 export default function App() {
   const [saved] = useState(storage.load);

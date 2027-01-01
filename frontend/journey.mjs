@@ -130,13 +130,13 @@ const home = () => press("Unsaid, home");
 const at = (t) => p.waitForSelector(`nav li[aria-current]:has-text("${t}")`);
 assert.equal(await p.locator("nav button, nav a").count(), 0);
 await home();
-await at("Request");
+await at("Client request");
 await press("Continue");
 await guesses("3 guesses"); // going home loses nothing
 await p.goBack();
-await at("Request");
+await at("Client request");
 await p.goForward();
-await at("Review");
+await at("Gap review");
 
 // The client changes their message: other answers stay, and the new words win over an old answer
 const editText = async (change) => {

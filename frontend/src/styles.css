@@ -226,7 +226,7 @@ pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; 
   nav { width: 100%; }
   .pager button { padding: 9px 12px; font-size: 15.5px; white-space: nowrap; }
   nav ol { gap: 0; }
-  nav li { padding: 9px 7px; font-size: 15px; }
+  nav li { padding: 9px 7px; font-size: 15px; white-space: nowrap; }
   .chat .bubble.out { margin-left: 0; } .chat .bubble.in { margin-right: 0; }
   .doc { padding: 20px 18px; }
 }
