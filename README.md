@@ -1,0 +1,106 @@
+# Unsaid
+
+Paste a client's project request. Unsaid shows what the client decided, what you would be guessing, and what to ask next.
+
+Built by CodeCrafts (Yash Mangal) for the BriefReady problem in Meet and Hack, Round 2.
+
+## Run it
+
+You need Python 3.10 or newer. Node is not needed, because the built page is in `web/`.
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+uvicorn app.main:app
+```
+
+Open http://localhost:8000. It works without a key, in basic mode.
+
+| Variable | Needed | What it does |
+| --- | --- | --- |
+| `GEMINI_API_KEY` | No | Turns on the AI step. Without it the app uses its built-in English rules and says so on the page. |
+| `GEMINI_MODEL` | No | Another Gemini model name. The default is `gemini-3.5-flash-lite`. |
+
+Google uses free-tier Gemini requests to improve its products. Use a paid-tier key for real client messages.
+
+## What it does
+
+1. **Finds the points in the message.** Each one is shown with the client's exact words.
+2. **Labels twelve core decisions** as Confirmed, Unclear or Missing, and counts the guesses.
+3. **Opens follow-up details only when they matter**: orders, online payment, accounts, personal data, content and language, launch.
+4. **Lets you test the proof.** Click a marked phrase to cross it out. The label that relied on it changes at once.
+5. **Writes a client message** with at most five questions, most urgent first. The client can answer "1B, 2A 14 February".
+6. **Reads that reply** and updates the brief.
+7. **Keeps your guesses apart from the client's decisions.** A guess you type is marked as yours and still counts as a guess.
+8. **Gives you a brief and a deliverables checklist** to edit and copy.
+
+## How it works
+
+```
+message ─► Gemini, one call ──┐
+           (or rules.py)      ├─► proof.py ─► engine.py ─► labels, count, questions, brief
+                              │   checks      decides
+           proposes points ───┘
+```
+
+The AI only proposes points. Plain Python code decides the labels, so the same points always give the same result.
+
+`proof.py` applies these tests to every point:
+
+- The quote must appear in the message, as whole words.
+- Every number and month in the value must be in the quote. If the value adds other words, the quote is shown instead.
+- "We don't need a blog" cannot confirm a blog.
+- A vague word such as "nice" or "ASAP" gives Unclear.
+- A hedge in the same sentence, such as "maybe" or "around", gives Unclear.
+- Two different answers to one decision make both Unclear.
+
+| File | Job |
+| --- | --- |
+| `app/main.py` | Web server: `/api/review`, `/api/assess`, `/api/reply`, `/api/health`, and the page |
+| `app/ai.py` | The one Gemini call |
+| `app/rules.py` | The same job without AI, in English |
+| `app/proof.py` | The proof tests |
+| `app/engine.py` | Labels, count, questions, reply reader, brief and checklist |
+| `app/decisions.json` | The 36 decisions and their questions |
+| `frontend/` | Source of the React page |
+
+There is no database. The server does not save or log messages. Your work stays in your browser's local storage until you press "Start over".
+
+## Test it
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+The tests use twelve invented requests. Claude wrote and labelled them before the first run. They also delete each proof phrase in turn and check that its point disappears.
+
+The browser journey needs Node and Google Chrome. Start the app, then:
+
+```bash
+cd frontend && npm install && npm run journey
+```
+
+To change the page, run `npm run dev` in `frontend/` beside the Python server, then `npm run build`.
+
+## Deploy on Vercel
+
+Import the repository at https://vercel.com/new and deploy. Vercel finds the app in `app/main.py`. Add `GEMINI_API_KEY` under Settings, Environment Variables, and redeploy.
+
+## Limits
+
+- Basic mode knows common English phrases only. It misses unusual wording.
+- The sample results are for basic mode. Some rules were added after seeing what the first trials missed, so expect a lower score on new messages.
+- The AI can miss a point or put it under the wrong decision. The proof tests stop invented quotes, not every misreading.
+- The limit of ten AI reviews a minute for each visitor is held in memory, so it is approximate when Vercel runs several copies. Set a spending cap in Google's console as well.
+- It has not been tested with working freelancers yet.
+
+## What comes next
+
+1. **Test with real freelancers.** Everything so far was tested on invented messages. Real ones will show which decisions and questions are wrong.
+2. **Hindi and Hinglish without AI.** Many Indian clients write this way, and basic mode barely reads it.
+3. **Whole chat threads.** Decisions change over several messages. The brief should show which answer is the latest and when it changed.
+
+## Disclosure
+
+Claude (Anthropic) was used heavily: it wrote most of the code, tests and documents under Yash Mangal's direction. Gemini (Google) is the AI step inside the product. The libraries are FastAPI, Uvicorn, Pydantic, HTTPX, React, Vite and pytest, and Playwright for the browser check. No template or earlier code was reused.
