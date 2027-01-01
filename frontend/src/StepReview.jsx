@@ -87,7 +87,7 @@ export default function StepReview({ review, edits, saving, update, onEdit, onBa
   return (
     <>
       <div className="pager">
-        <button type="button" className="plain" onClick={onBack}>Back to message</button>
+        <button type="button" className="plain" onClick={onBack}>Back to request</button>
         <button type="button" onClick={onFinish}>Next: {toAsk ? `send ${toAsk} ${toAsk === 1 ? "question" : "questions"}` : "write the message"}</button>
       </div>
       <section className="count">

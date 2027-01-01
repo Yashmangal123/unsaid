@@ -34,7 +34,7 @@ export default function StepFinish({ r, asked, sent, setSent, onReply, extra, se
   return (
     <>
     <div className="pager">
-      <button type="button" className="plain" onClick={onBack}>Back to gaps</button>
+      <button type="button" className="plain" onClick={onBack}>Back to review</button>
       <button type="button" className="plain" onClick={onNew}>New request</button>
     </div>
     <div className="finish">

@@ -7,7 +7,7 @@ import StepReview from "./StepReview.jsx";
 
 const MAX = 6000;
 const EMPTY = { struck: [], answers: {}, guesses: {}, closed_packs: [], ask: [] };
-const STEPS = [["paste", "Paste"], ["review", "What they missed"], ["finish", "Send and finish"]];
+const STEPS = [["paste", "Request"], ["review", "Review"], ["finish", "Brief"]];
 
 export default function App() {
   const [saved] = useState(storage.load);
@@ -146,7 +146,7 @@ export default function App() {
             <ol>
               {STEPS.map(([id, name], i) => (
                 <li key={id} aria-current={step === id ? "step" : undefined} className={i < STEPS.findIndex(([x]) => x === step) ? "past" : undefined}>
-                  <span>{i + 1}</span> {name}
+                  {name}
                 </li>
               ))}
             </ol>

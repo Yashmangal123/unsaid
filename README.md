@@ -36,9 +36,9 @@ Google uses free-tier Gemini requests to improve its products. Use a paid-tier k
 
 The steps go in order, with Back and Next. The logo returns to the first page and keeps your work.
 
-**Step 1, Paste.** Paste the client's message.
+**Step 1, Request.** Paste the client's message.
 
-**Step 2, What they missed**
+**Step 2, Review**
 - Opens with two different projects that both follow the message, and how many fit it.
 - Labels twelve core decisions as Confirmed, Unclear or Missing, with the client's exact words as proof, and counts the guesses.
 - Takes you through the gaps one at a time and says why each one matters. For each, you ask the client, record what the client told you, or write your own guess. A guess is marked as yours and still counts.
@@ -46,7 +46,7 @@ The steps go in order, with Back and Next. The logo returns to the first page an
 - Lets you test the proof. Click a marked phrase to cross it out, and the label that relied on it changes at once.
 - **Edit** changes the client's message if they change their mind. Other answers stay. New wording about a decision replaces an old answer to it.
 
-**Step 3, Send and finish**
+**Step 3, Brief**
 - Writes a client message with at most five questions, most urgent first. The client can type "1B, 2A 14 February" or open the link and tap the answers.
 - Reads that reply and updates the brief.
 - Gives you a brief you can type into, and a deliverables checklist, both ready to copy.

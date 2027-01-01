@@ -130,13 +130,13 @@ const home = () => press("Unsaid, home");
 const at = (t) => p.waitForSelector(`nav li[aria-current]:has-text("${t}")`);
 assert.equal(await p.locator("nav button, nav a").count(), 0);
 await home();
-await at("Paste");
+await at("Request");
 await press("Continue");
 await guesses("3 guesses"); // going home loses nothing
 await p.goBack();
-await at("Paste");
+await at("Request");
 await p.goForward();
-await at("What they missed");
+await at("Review");
 
 // The client changes their message: other answers stay, and the new words win over an old answer
 const editText = async (change) => {
@@ -185,7 +185,7 @@ await press("Ask the client");
 await p.waitForSelector("text=Could not reach the server");
 await editText((t) => `${t} More.`);
 await p.waitForSelector(".message >> text=Could not reach the server");
-await press("Back to message");
+await press("Back to request");
 await type(TURF);
 await press("Find what they missed");
 await p.waitForSelector("text=Could not reach the server");
