@@ -41,7 +41,7 @@ export default function QuestionCard({ d, place, choice, saving, onAsk, onTold, 
       <h2 id="card-title" tabIndex={-1} ref={heading}>{d.label} <Status status={d.status} /></h2>
       <p className="lead">
         {written && d.status === "Confirmed" && <>They wrote <q>{d.proof.join("”, “")}</q>, so this is settled.</>}
-        {written && d.status === "Unclear" && <>They wrote <q>{d.proof.join("”, “")}</q>. {d.reason}</>}
+        {written && d.status === "Unclear" && <>They wrote <q>{d.proof.join("”, “")}</q>. {d.reason?.replace(/^“.*?” is/, "That is")}</>}
         {d.source === "reply" && <>Their reply says: {d.value}. {d.reason}</>}
         {d.source === "told" && <>You recorded this from the client: {d.value}. {d.reason}</>}
         {!d.source && <>They did not mention this.</>}
