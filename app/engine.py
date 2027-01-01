@@ -1,5 +1,6 @@
 """Turns proposed points into the review: statuses, guess count, packs, questions and brief."""
 import re
+from math import prod
 
 from .decision_map import CORE_IDS, DECISIONS, PACK_OF, PACKS, ask_order, get_question
 from .proof import check, hedge, sentences, vague_word
@@ -46,6 +47,8 @@ def assess(text: str, proposals: list[dict], struck=(), answers=None, guesses=No
         "packs": packs,
         "guess_count": sum(d["status"] != "Confirmed" for d in core),
         "followup_count": sum(d["status"] != "Confirmed" for d in decisions if d["pack"]),
+        "fits": _projects_that_fit(core),
+        "builders": _two_builders(core),
         "questions": questions,
         "client_message": _message(questions),
         "checklist": _checklist(points, replied, guesses),
@@ -118,6 +121,27 @@ def _questions(unsettled: list[dict]) -> list[dict]:
             said = "You said " + " and ".join(f"“{q}”" for q in d["proof"][:2]) + ". "
         out.append({**d["ask"], "question": said + d["ask"]["question"], "stake": d["stake"]})
     return out
+
+
+def _real_options(d: dict) -> list[str]:
+    """The distinct answers on offer. 'Not sure yet' and 'something else' do not describe a project."""
+    return [o["said"] for o in d["ask"]["options"]
+            if not o.get("open") and o["said"] not in ("something else", "another way", "somewhere else", "other details")]
+
+
+def _projects_that_fit(core: list[dict]) -> int:
+    """How many different projects the message allows at least: the open decisions' answers, multiplied together."""
+    return prod(max(1, len(_real_options(d))) for d in core if d["status"] != "Confirmed")
+
+
+def _two_builders(core: list[dict]) -> list[dict]:
+    """Two projects that both follow the message, shown through up to four of its most urgent gaps."""
+    out = []
+    for d in sorted((d for d in core if d["status"] != "Confirmed"), key=lambda d: d["order"]):
+        options = _real_options(d)
+        if len(options) >= 2 and not {"yes", "no"} & set(options[:2]):
+            out.append({"id": d["id"], "label": d["label"], "a": options[0], "b": options[1]})
+    return out[:4]
 
 
 def _message(questions: list[dict]) -> str:

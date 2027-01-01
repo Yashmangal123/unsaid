@@ -121,3 +121,19 @@ def test_every_decision_says_why_it_matters_and_reads_well_in_a_brief():
         for key in [d["id"], *(f"{d['id']}:{v}" for v in d.get("variants", {}))]:
             for o in get_question(key)["options"]:
                 assert not {"you", "your", "me"} & set(o["said"].replace(",", "").split()), o
+
+
+def test_projects_that_fit_shrink_as_gaps_close():
+    first = run()
+    # behaviour 2, deadline 2, done 2, approver 2, style 3, technical 2, purpose 2
+    assert first["fits"] == 192
+    after = run(answers=parse_reply("1B, 2A 14 February, 3B, 4A", [q["key"] for q in first["questions"]])["answers"])
+    assert after["fits"] == 12
+    assert run(guesses={"deadline": "14 February"})["fits"] == 192  # a guess does not settle anything
+
+
+def test_two_builders_both_follow_the_message():
+    rows = run()["builders"]
+    assert rows[0] == {"id": "feature_behaviour", "label": "How features behave", "a": "they pay online",
+                       "b": "the client gets the order and arranges payment"}
+    assert len(rows) == 4 and all(r["a"] != r["b"] for r in rows)

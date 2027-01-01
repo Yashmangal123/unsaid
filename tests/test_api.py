@@ -75,3 +75,10 @@ def test_visitor_over_the_limit_gets_rules_not_an_error(monkeypatch):
     use_gemini(monkeypatch, gemini([{"decision": "deliverable", "value": "site", "quote": "site", "kind": "other"}]))
     modes = [client.post("/api/review", json={"text": "Build a site."}).json()["mode"] for _ in range(11)]
     assert modes == ["ai"] * 10 + ["rules"]
+
+
+def test_client_link_questions():
+    ok = client.post("/api/questions", json={"keys": ["feature_behaviour:order_form", "deadline"]})
+    assert [q["decision"] for q in ok.json()["questions"]] == ["feature_behaviour", "deadline"]
+    for keys in ([], ["nonsense"], ["deadline", "nonsense"]):
+        assert "incomplete" in client.post("/api/questions", json={"keys": keys}).json()["message"]

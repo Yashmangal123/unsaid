@@ -4,6 +4,13 @@ Paste a client's project request. Unsaid shows what the client decided, what you
 
 Built by CodeCrafts (Yash Mangal) for the BriefReady problem in the Meet and Build Hackathon, Round 2.
 
+## What makes it different
+
+1. **It shows what a vague message really means.** "At least 192 different projects fit this message", with two of them side by side. The number falls as gaps close.
+2. **The client answers by tapping.** The message includes a link. The client taps answers on a phone and sends back one line, such as "1A, 2B". There is no account, and nothing is stored.
+3. **The AI cannot confirm anything.** Plain code demands the client's exact words first. Cross out a phrase and watch the decision lose its proof.
+4. **Your guesses stay guesses** until the client agrees.
+
 ## Run it
 
 You need Python 3.10 or newer. Node is not needed, because the built page is in `web/`.
@@ -28,13 +35,14 @@ Google uses free-tier Gemini requests to improve its products. Use a paid-tier k
 **Step 1, Paste.** Paste the client's message.
 
 **Step 2, What they missed**
+- Opens with two different projects that both follow the message, and how many fit it.
 - Labels twelve core decisions as Confirmed, Unclear or Missing, with the client's exact words as proof, and counts the guesses.
 - Takes you through the gaps one at a time and says why each one matters. For each, you ask the client, record what the client told you, or write your own guess. A guess is marked as yours and still counts.
 - Opens smaller details only when they matter: orders, online payment, accounts, personal data, content and language, launch.
 - Lets you test the proof. Click a marked phrase to cross it out, and the label that relied on it changes at once.
 
 **Step 3, Send and finish**
-- Writes a client message with at most five questions, most urgent first. The client can answer "1B, 2A 14 February".
+- Writes a client message with at most five questions, most urgent first. The client can type "1B, 2A 14 February" or open the link and tap the answers.
 - Reads that reply and updates the brief.
 - Gives you a brief you can type into, and a deliverables checklist, both ready to copy.
 
@@ -60,7 +68,7 @@ The AI only proposes points. Plain Python code decides the labels, so the same p
 
 | File | Job |
 | --- | --- |
-| `app/main.py` | Web server: `/api/review`, `/api/assess`, `/api/reply`, `/api/health`, and the page |
+| `app/main.py` | Web server: `/api/review`, `/api/assess`, `/api/reply`, `/api/questions`, `/api/health`, and the page |
 | `app/ai.py` | The one Gemini call |
 | `app/rules.py` | The same job without AI, in English |
 | `app/proof.py` | The proof tests |
@@ -96,6 +104,7 @@ Import the repository at https://vercel.com/new and deploy. Vercel finds the app
 - Basic mode knows common English phrases only. It misses unusual wording.
 - The sample results are for basic mode. Some rules were added after seeing what the first trials missed, so expect a lower score on new messages.
 - The AI can miss a point or put it under the wrong decision. The proof tests stop invented quotes, not every misreading.
+- "Projects that fit" multiplies the answers Unsaid offers for each open core decision. It is a minimum, not a measurement.
 - The limit of ten AI reviews a minute for each visitor is held in memory, so it is approximate when Vercel runs several copies. Set a spending cap in Google's console as well.
 - It has not been tested with working freelancers yet.
 

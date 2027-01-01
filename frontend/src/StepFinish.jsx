@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { clientLink, withLink } from "./link.js";
 import CopyButton from "./CopyButton.jsx";
 
 const EDITED = "\n\nEdited by the builder after the review.";
@@ -7,7 +8,9 @@ export default function StepFinish({ r, asked, sent, setSent, onReply, extra, se
   const [reply, setReply] = useState("");
   const [notes, setNotes] = useState(null);
   const [item, setItem] = useState("");
-  const keys = sent?.keys ?? r.questions.map((q) => q.key);
+  const shownKeys = r.questions.map((q) => q.key);
+  const keys = sent?.keys ?? shownKeys;
+  const message = r.client_message && withLink(r.client_message, shownKeys);
 
   const checklist = [
     ...r.checklist.filter((c) => !removed.includes(c)).map((text) => ({ text })),
@@ -37,9 +40,11 @@ export default function StepFinish({ r, asked, sent, setSent, onReply, extra, se
               {asked > 5 && `You picked ${asked} questions. A short message is easier to answer, so the five most urgent go first.`}
               {asked > 0 && asked <= 5 && "These are the questions you picked, most urgent first."}
             </p>
-            <div className="bubble out"><pre tabIndex={0} aria-label="Message for the client">{r.client_message}</pre></div>
+            <div className="bubble out"><pre tabIndex={0} aria-label="Message for the client">{message}</pre></div>
+            {/^(localhost|127\.)/.test(location.hostname) && <p className="why">This link opens only on your own computer until the site is online.</p>}
             <div className="right">
-              <CopyButton text={r.client_message} onCopied={() => { setSent({ keys: r.questions.map((q) => q.key), text: r.client_message }); setNotes(null); }}>Copy message</CopyButton>
+              <a className="link" href={clientLink(shownKeys)} target="_blank" rel="noreferrer">See what they will see</a>
+              <CopyButton text={message} onCopied={() => { setSent({ keys: shownKeys, text: r.client_message }); setNotes(null); }}>Copy message</CopyButton>
             </div>
           </>
         ) : <p>There is nothing left to ask.</p>}

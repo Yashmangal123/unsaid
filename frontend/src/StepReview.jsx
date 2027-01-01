@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import Fits, { fitsText } from "./Fits.jsx";
 import QuestionCard from "./QuestionCard.jsx";
 import RequestText from "./RequestText.jsx";
 
@@ -8,6 +9,7 @@ const isGap = (d) => d.status !== "Confirmed" || d.source !== "request";
 
 // Shown when a list of gaps is finished. Not decision ids.
 const DONE = "@core-done";
+const INTRO = "@intro";
 const SMALL_DONE = "@small-done";
 
 export default function StepReview({ review, edits, saving, update, onFinish }) {
@@ -17,7 +19,8 @@ export default function StepReview({ review, edits, saving, update, onFinish }) 
   const small = r.decisions.filter((d) => d.pack && isGap(d)).sort(byOrder);
   const handled = (d, e = edits) => d.status === "Confirmed" || e.ask.includes(d.id) || !!e.answers[d.id] || !!e.guesses[d.id];
 
-  const [current, setCurrent] = useState(() => gaps.find((d) => !handled(d))?.id ?? DONE);
+  const firstGap = () => gaps.find((d) => !handled(d))?.id ?? DONE;
+  const [current, setCurrent] = useState(() => (r.builders.length > 1 && !gaps.some((d) => handled(d)) ? INTRO : firstGap()));
   const [active, setActive] = useState(null);
   const [skipped, setSkipped] = useState([]);
   const [fresh, setFresh] = useState(null); // the line that just changed, so the brief can show it landing
@@ -104,6 +107,9 @@ export default function StepReview({ review, edits, saving, update, onFinish }) 
           <p>{r.guess_count === 0
             ? "All twelve core decisions are settled."
             : `${settled} of ${core.length} decisions are settled.${blocks ? ` ${blocks} of the gaps ${blocks === 1 ? "blocks" : "block"} the start.` : ""}`}</p>
+          {r.fits > 1 && (
+            <p className="fit-line">{fitsText(r.fits)}. {r.builders.length > 1 && <button type="button" className="link" onClick={() => setCurrent(INTRO)}>See two of them</button>}</p>
+          )}
           <ul className="tiles">
             {core.map((x) => (
               <li key={x.id}>
@@ -124,9 +130,11 @@ export default function StepReview({ review, edits, saving, update, onFinish }) 
             choice={{ asked: edits.ask.includes(d.id), answer: edits.answers[d.id]?.told ? edits.answers[d.id] : null }}
             onAsk={() => choose("ask")} onTold={(a) => choose("told", a)} onGuess={(g) => choose("guess", g)} onUndo={() => choose(null)}
             onBack={at > 0 ? () => setCurrent(queue[at - 1].id) : null} onNext={skip} />
+        ) : current === INTRO && r.builders.length > 0 ? (
+          <Fits r={r} headingRef={doneRef} onStart={() => setCurrent(firstGap())} />
         ) : (
           <section className="card">
-            <h2 tabIndex={-1} ref={doneRef}>{gaps.length === 0 ? "They settled every core decision" : current === DONE ? "That was the last gap" : "Smaller details done"}</h2>
+            <h2 tabIndex={-1} ref={doneRef}>{gaps.length === 0 ? "They settled every core decision" : current !== SMALL_DONE ? "That was the last gap" : "Smaller details done"}</h2>
             <p className="heard">{toAsk ? `You have ${toAsk} ${toAsk === 1 ? "question" : "questions"} for the client.` : "You have not picked any questions, so the message will use the most urgent ones."}{left > 0 && toAsk > 0 && ` You skipped ${left}. Choose its tile to come back to it.`}</p>
             <div className="choices">
               <button type="button" className="big-choice" onClick={onFinish}>Write the message</button>

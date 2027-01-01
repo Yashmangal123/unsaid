@@ -11,7 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 from . import ai, rules
-from .decision_map import DECISIONS
+from .decision_map import DECISIONS, get_question
 from .engine import assess, parse_reply
 from .proof import vague_word
 
@@ -48,6 +48,10 @@ class AssessIn(BaseModel):
     guesses: dict[str, str] = {}
     closed_packs: list[str] = Field(default=[], max_length=20)
     ask: list[str] = Field(default=[], max_length=40)  # decisions the builder chose to ask about
+
+
+class KeysIn(BaseModel):
+    keys: list[str] = Field(max_length=10)
 
 
 class ReplyIn(BaseModel):
@@ -87,6 +91,15 @@ def reassess(body: AssessIn):
     proposals = [p.model_dump() for p in body.proposals if p.decision in DECISIONS]
     return assess(body.text, proposals, body.struck, {k: a.model_dump() for k, a in body.answers.items()},
                   {k: v[:500] for k, v in body.guesses.items() if k in DECISIONS}, body.closed_packs, body.ask)
+
+
+@app.post("/api/questions")
+def questions(body: KeysIn):
+    """The questions behind a client link. The link holds only their names, so nothing is stored."""
+    found = [q for q in map(get_question, body.keys) if q]
+    if not found or len(found) != len(body.keys):
+        return JSONResponse({"message": "This link is incomplete. Please ask your builder to send it again."}, status_code=400)
+    return {"questions": found}
 
 
 @app.post("/api/reply")

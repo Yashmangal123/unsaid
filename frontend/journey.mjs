@@ -33,6 +33,9 @@ await p.waitForSelector("text=could not find a project request");
 await press("Pickle shop");
 await press("Find what they missed");
 await guesses("7 guesses");
+await card("At least 192 different projects fit");
+await shot("1b-two-builders");
+await press("Close the gaps");
 await card("How features behave");
 await shot("2-question");
 await press("Ask the client");
@@ -78,11 +81,28 @@ await p.click("nav button:has-text('Send and finish')");
 await press("Copy message");
 const message = await copied();
 assert(message.includes("1. When someone uses the order form") && message.includes("3. What matters most") && !message.includes("4."));
+
+// The client opens the link on a phone, taps the answers and sends one line back
+const client = await (await browser.newContext({ viewport: { width: 375, height: 740 }, permissions: ["clipboard-read", "clipboard-write"] })).newPage();
+client.setDefaultTimeout(8000);
+client.on("pageerror", (e) => errors.push(e.message));
+await client.goto(message.match(/http\S+/)[0]);
+await client.getByLabel("they pay online").check();
+await client.getByLabel("that, plus one round of changes").check();
+await client.getByLabel("something else").last().check();
+await client.fill("#d2", "a simple price list");
+assert.equal(await client.locator(".reply-line").innerText(), "1A, 2B, 3C a simple price list");
+await client.getByRole("button", { name: "Copy my reply" }).click();
+assert(await client.evaluate(() => document.documentElement.scrollWidth <= 375 && localStorage.length === 0));
+await client.screenshot({ path: `${shots}/client.png`, fullPage: true });
+await client.goto(`${url}/#ask=nonsense`);
+await client.reload();
+await client.waitForSelector("text=This link is incomplete");
 await p.fill("#reply", "ok thanks");
 await press("Update the brief");
 await p.waitForSelector("text=No answers found");
 await p.reload();
-await p.fill("#reply", "1A, 2B, 3A");
+await p.fill("#reply", "1A, 2B, 3C a simple price list");
 await press("Update the brief");
 await p.waitForSelector("text=3 answers added. 3 guesses left.");
 await p.fill("#item", "Logo");
@@ -114,6 +134,7 @@ assert.equal(await p.inputValue("#request"), "");
 await p.fill("#request", "Build a site. <img src=x onerror=alert(1)> My uncle had a bakery for many years.");
 await press("Find what they missed");
 await guesses("11 guesses");
+await press("Close the gaps");
 assert(await p.locator(".unread").count());
 
 // The server cannot be reached
@@ -135,6 +156,9 @@ await phone.keyboard.press("Tab");
 await phone.keyboard.press("Enter");
 await phone.waitForSelector(".card");
 assert.equal(await phone.locator(".big").innerText(), "7 guesses");
+await phone.keyboard.press("Tab");
+await phone.keyboard.press("Enter");
+await phone.waitForSelector("text=Gap 1 of 7");
 await phone.keyboard.press("Tab"); // the card heading has focus, so the next stop is its main button
 await phone.keyboard.press("Enter");
 await phone.waitForSelector("text=Gap 2 of 7");
