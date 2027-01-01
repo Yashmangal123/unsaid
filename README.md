@@ -2,7 +2,7 @@
 
 Paste a client's project request. Unsaid shows what the client decided, what you would be guessing, and what to ask next.
 
-Built by CodeCrafts (Yash Mangal) for the BriefReady problem in Meet and Hack, Round 2.
+Built by CodeCrafts (Yash Mangal) for the BriefReady problem in the Meet and Build Hackathon, Round 2.
 
 ## Run it
 
@@ -103,4 +103,4 @@ Import the repository at https://vercel.com/new and deploy. Vercel finds the app
 
 ## Disclosure
 
-Claude (Anthropic) was used heavily: it wrote most of the code, tests and documents under Yash Mangal's direction. Gemini (Google) is the AI step inside the product. The libraries are FastAPI, Uvicorn, Pydantic, HTTPX, React, Vite and pytest, and Playwright for the browser check. No template or earlier code was reused.
+Claude (Anthropic) was used heavily: it wrote the code, tests and documents under Yash Mangal's direction. Gemini (Google) is the AI step inside the product. The libraries are FastAPI, Uvicorn, Pydantic, HTTPX, React, Vite and pytest, and Playwright for the browser check. No template or earlier code was reused.
