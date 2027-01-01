@@ -21,7 +21,9 @@ pip install -r requirements.txt
 uvicorn app.main:app
 ```
 
-Open http://localhost:8000. It works without a key, in basic mode.
+Open http://localhost:8000. It works without a key, in basic mode. To try it, paste this message. Basic mode finds 7 guesses in it.
+
+> Hi! I need a nice website for my grandmother's pickles. It should have a home page, a pickles page and a contact page with an order form. I'll send the photos and prices. Can you do it ASAP? My budget is 15,000 rupees.
 
 | Variable | Needed | What it does |
 | --- | --- | --- |

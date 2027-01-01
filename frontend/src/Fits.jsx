@@ -15,7 +15,6 @@ export default function Fits({ r, onStart, headingRef }) {
         </table>
       </div>
       <div className="choices"><button type="button" className="big-choice" onClick={onStart}>Close the gaps</button></div>
-      <details className="how"><summary>How this is counted</summary><p>The possible answers to each open decision, multiplied together.</p></details>
     </section>
   );
 }

@@ -18,6 +18,9 @@ const guesses = (t) => p.waitForFunction((t) => document.querySelector(".big")?.
 const card = (t) => p.waitForFunction((t) => document.querySelector(".card .topic, .card h2")?.innerText.startsWith(t), t).catch(async () => { throw new Error(`Expected the card "${t}" but saw: ${await p.locator(".card").innerText()}`); });
 const shot = (name, fullPage = true) => p.screenshot({ path: `${shots}/${name}.png`, fullPage });
 const copied = () => p.evaluate(() => navigator.clipboard.readText());
+const PICKLES = "Hi! I need a nice website for my grandmother's pickles. It should have a home page, a pickles page and a contact page with an order form. I'll send the photos and prices. Can you do it ASAP? My budget is 15,000 rupees.";
+const TURF = "Booking page for our cricket turf, 6 am to 11 pm, live by 20 January, 25,000 rupees.";
+const type = (text) => p.fill("#request", text);
 const press = (name) => p.getByRole("button", { name, exact: true }).click();
 
 // Bad input
@@ -30,7 +33,7 @@ await press("Find what they missed");
 await p.waitForSelector("text=could not find a project request");
 
 // One question at a time
-await press("Pickle shop");
+await type(PICKLES);
 await press("Find what they missed");
 await guesses("7 guesses");
 await card("At least 192 different projects fit");
@@ -156,7 +159,7 @@ await press("Cancel");
 
 // A new message on the first page replaces the review only when asked. Then start over and repeat the same request
 await home();
-await press("Cricket turf");
+await type(TURF);
 await press("Keep current review");
 await p.waitForSelector(".line:has-text('20 March')");
 await home();
@@ -164,7 +167,7 @@ await press("Start over");
 assert.equal(await p.inputValue("#request"), "");
 await p.goBack();
 await p.waitForSelector("#request"); // no review left to go back to
-await press("Pickle shop");
+await type(PICKLES);
 await press("Find what they missed");
 await guesses("7 guesses");
 await home();
@@ -183,7 +186,7 @@ await p.waitForSelector("text=Could not reach the server");
 await editText((t) => `${t} More.`);
 await p.waitForSelector(".message >> text=Could not reach the server");
 await press("Back to message");
-await press("Cricket turf");
+await type(TURF);
 await press("Find what they missed");
 await p.waitForSelector("text=Could not reach the server");
 
@@ -193,7 +196,7 @@ phone.on("pageerror", (e) => errors.push(e.message));
 await phone.addInitScript(() => localStorage.setItem("unsaid-v3", "{broken"));
 await phone.goto(url);
 await phone.focus("#request");
-await phone.keyboard.type("Booking page for our cricket turf, 6 am to 11 pm, live by 20 January, 25,000 rupees.");
+await phone.keyboard.type(TURF);
 await phone.keyboard.press("Tab");
 await phone.keyboard.press("Enter");
 await phone.waitForSelector(".card");

@@ -6,16 +6,6 @@ import StepFinish from "./StepFinish.jsx";
 import StepReview from "./StepReview.jsx";
 
 const MAX = 6000;
-const EXAMPLES = [
-  ["Pickle shop", "Hi! I need a nice website for my grandmother's pickles. It should have a home page, a pickles page and a contact page with an order form. I'll send the photos and prices. Can you do it ASAP? My budget is 15,000 rupees."],
-  ["Cricket turf", "Booking page for our cricket turf, 6 am to 11 pm, live by 20 January, 25,000 rupees."],
-  ["App like Uber", "Make an app like Uber, but simple."],
-];
-// The example from the problem statement, as the review would label it.
-const SHOWN = [
-  ["Website", "confirmed"], ["Purpose", ""], ["Pages", ""], ["Features", ""], ["How they behave", ""], ["Content", ""],
-  ["“modern”", "unclear"], ["“quickly”", "unclear"], ["Budget", ""], ["Technical limits", ""], ["Who approves", ""], ["What “done” means", ""],
-];
 const EMPTY = { struck: [], answers: {}, guesses: {}, closed_packs: [], ask: [] };
 const STEPS = [["paste", "Paste"], ["review", "What they missed"], ["finish", "Send and finish"]];
 
@@ -67,7 +57,7 @@ export default function App() {
     e.preventDefault();
     if (review && !changed) return go("review");
     if (!draft.trim()) {
-      setError("Paste the client's message first, or try one of the examples.");
+      setError("Paste the client's message first.");
       return;
     }
     setBusy(true);
@@ -169,7 +159,6 @@ export default function App() {
 
         <div key={step} className={`page ${back ? "back" : ""}`}>
         {step === "paste" && (
-          <div className="start">
           <form className="paste" onSubmit={start} noValidate>
             <h2>What did your client leave out?</h2>
             <label htmlFor="request">Client message</label>
@@ -185,21 +174,10 @@ export default function App() {
               {changed && <button type="button" className="plain" disabled={busy} onClick={() => { setDraft(review.text); setError(""); go("review"); }}>Keep current review</button>}
               {review && !changed && <button type="button" className="plain" onClick={startOver}>Start over</button>}
             </div>
-            <p className="examples"><span>Examples</span>
-              {EXAMPLES.map(([name, text]) => (
-                <button key={name} type="button" className="chip" onClick={() => { setDraft(text); setError(""); }}>{name}</button>
-              ))}
-            </p>
             <p id="request-help" className="why">
               Messages may be read by Google Gemini. Unsaid does not store them on its server.
             </p>
           </form>
-          <aside>
-            <p className="said">“Build a modern website quickly”</p>
-            <ul>{SHOWN.map(([name, kind]) => <li key={name} className={kind}>{name}</li>)}</ul>
-            <p>1 of 12 decisions made</p>
-          </aside>
-          </div>
         )}
 
         {step === "review" && (
