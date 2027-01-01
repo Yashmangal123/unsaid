@@ -1,0 +1,715 @@
+{
+ "core": [
+  {
+   "id": "deliverable",
+   "label": "Deliverable",
+   "stake": "blocks the start",
+   "question": "What should be delivered?",
+   "options": [
+    {
+     "text": "a website"
+    },
+    {
+     "text": "an app"
+    },
+    {
+     "text": "something else (please say what)",
+     "detail": true
+    }
+   ]
+  },
+  {
+   "id": "purpose",
+   "label": "Purpose and audience",
+   "stake": "can wait",
+   "question": "What matters most for this project?",
+   "options": [
+    {
+     "text": "getting sales or bookings"
+    },
+    {
+     "text": "giving information"
+    },
+    {
+     "text": "something else (please say what)",
+     "detail": true
+    }
+   ]
+  },
+  {
+   "id": "pages",
+   "label": "Pages or parts",
+   "stake": "blocks the start",
+   "question": "How many pages or screens do you need?",
+   "options": [
+    {
+     "text": "one page"
+    },
+    {
+     "text": "several (please list them)",
+     "detail": true
+    },
+    {
+     "text": "not sure yet",
+     "open": true
+    }
+   ]
+  },
+  {
+   "id": "features",
+   "label": "Features",
+   "stake": "blocks the start",
+   "question": "What should visitors be able to do?",
+   "options": [
+    {
+     "text": "only read information"
+    },
+    {
+     "text": "do something, such as order, book or sign in (please say what)",
+     "detail": true
+    },
+    {
+     "text": "not sure yet",
+     "open": true
+    }
+   ]
+  },
+  {
+   "id": "feature_behaviour",
+   "label": "How features behave",
+   "stake": "blocks the start",
+   "question": "When someone uses the main feature, what should happen?",
+   "options": [
+    {
+     "text": "nothing special, they only read"
+    },
+    {
+     "text": "you get a message with their details"
+    },
+    {
+     "text": "something else (please describe it)",
+     "detail": true
+    }
+   ],
+   "variants": {
+    "order_form": {
+     "question": "When someone uses the order form, what happens?",
+     "options": [
+      {
+       "text": "they pay online",
+       "opens": [
+        "payment"
+       ]
+      },
+      {
+       "text": "you get the order and arrange payment"
+      },
+      {
+       "text": "something else (please describe it)",
+       "detail": true
+      }
+     ]
+    },
+    "booking": {
+     "question": "When someone makes a booking, what happens?",
+     "options": [
+      {
+       "text": "it is confirmed at once after they pay online",
+       "opens": [
+        "payment"
+       ]
+      },
+      {
+       "text": "you get the request and confirm it yourself"
+      },
+      {
+       "text": "something else (please describe it)",
+       "detail": true
+      }
+     ]
+    },
+    "contact_form": {
+     "question": "When someone sends the contact form, where does it go?",
+     "options": [
+      {
+       "text": "to your email"
+      },
+      {
+       "text": "to your WhatsApp"
+      },
+      {
+       "text": "somewhere else (please say where)",
+       "detail": true
+      }
+     ]
+    },
+    "login": {
+     "question": "After someone signs in, what can they do?",
+     "options": [
+      {
+       "text": "see their own orders or details"
+      },
+      {
+       "text": "see content that others cannot"
+      },
+      {
+       "text": "something else (please describe it)",
+       "detail": true
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "content",
+   "label": "Who supplies content",
+   "stake": "changes the price",
+   "question": "Who will supply the text and photos?",
+   "options": [
+    {
+     "text": "you will supply all of it"
+    },
+    {
+     "text": "the builder should write or source it"
+    },
+    {
+     "text": "shared (please say who does what)",
+     "detail": true
+    }
+   ]
+  },
+  {
+   "id": "visual_style",
+   "label": "Visual style",
+   "stake": "changes the price",
+   "question": "What look do you have in mind?",
+   "options": [
+    {
+     "text": "mostly large photos"
+    },
+    {
+     "text": "plain and text-led"
+    },
+    {
+     "text": "like a site you can link to (please add the link)",
+     "detail": true
+    }
+   ]
+  },
+  {
+   "id": "deadline",
+   "label": "Deadline",
+   "stake": "blocks the start",
+   "question": "When must it be ready?",
+   "options": [
+    {
+     "text": "by a fixed date (please add it)",
+     "detail": true
+    },
+    {
+     "text": "no fixed date"
+    }
+   ]
+  },
+  {
+   "id": "budget",
+   "label": "Budget",
+   "stake": "changes the price",
+   "question": "What budget have you set aside?",
+   "options": [
+    {
+     "text": "a fixed amount (please add it)",
+     "detail": true
+    },
+    {
+     "text": "please send me a quote first"
+    },
+    {
+     "text": "not decided yet",
+     "open": true
+    }
+   ]
+  },
+  {
+   "id": "technical",
+   "label": "Technical limits",
+   "stake": "changes the price",
+   "question": "Must it use or work with any tool you already have?",
+   "options": [
+    {
+     "text": "no"
+    },
+    {
+     "text": "yes (please name it)",
+     "detail": true
+    }
+   ]
+  },
+  {
+   "id": "approver",
+   "label": "Who approves",
+   "stake": "blocks the start",
+   "question": "Who gives the final approval?",
+   "options": [
+    {
+     "text": "you alone"
+    },
+    {
+     "text": "you and someone else (please name them)",
+     "detail": true
+    }
+   ]
+  },
+  {
+   "id": "done",
+   "label": "What “done” means",
+   "stake": "blocks the start",
+   "question": "When is the work finished?",
+   "options": [
+    {
+     "text": "when everything listed is live and working"
+    },
+    {
+     "text": "that, plus one round of changes"
+    },
+    {
+     "text": "something else (please describe it)",
+     "detail": true
+    }
+   ]
+  }
+ ],
+ "packs": [
+  {
+   "id": "orders",
+   "name": "Orders and bookings",
+   "opens_when": "the request has an order or booking feature",
+   "kinds": [
+    "order_form",
+    "booking"
+   ],
+   "decisions": [
+    {
+     "id": "order_notice",
+     "label": "Who is told about an order",
+     "stake": "can wait",
+     "question": "How should you hear about a new order or booking?",
+     "options": [
+      {
+       "text": "by email"
+      },
+      {
+       "text": "by WhatsApp or SMS"
+      },
+      {
+       "text": "another way (please say how)",
+       "detail": true
+      }
+     ]
+    },
+    {
+     "id": "delivery",
+     "label": "Delivery or pickup",
+     "stake": "changes the price",
+     "question": "How do customers receive what they order or book?",
+     "options": [
+      {
+       "text": "they come to you"
+      },
+      {
+       "text": "you deliver (please say where)",
+       "detail": true
+      },
+      {
+       "text": "both (please say where you deliver)",
+       "detail": true
+      }
+     ]
+    },
+    {
+     "id": "cancellation",
+     "label": "Cancellation rule",
+     "stake": "can wait",
+     "question": "Can customers cancel?",
+     "options": [
+      {
+       "text": "yes, up to a limit (please say when)",
+       "detail": true
+      },
+      {
+       "text": "no"
+      }
+     ]
+    },
+    {
+     "id": "order_limits",
+     "label": "Order limits and hours",
+     "stake": "can wait",
+     "question": "Are there fixed hours or a limit on orders?",
+     "options": [
+      {
+       "text": "no"
+      },
+      {
+       "text": "yes (please give them)",
+       "detail": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "payment",
+   "name": "Online payment",
+   "opens_when": "customers pay online",
+   "kinds": [
+    "payment"
+   ],
+   "decisions": [
+    {
+     "id": "payment_provider",
+     "label": "Payment provider",
+     "stake": "changes the price",
+     "question": "Do you have an account with a payment provider?",
+     "options": [
+      {
+       "text": "yes (please name it)",
+       "detail": true
+      },
+      {
+       "text": "no, please suggest one"
+      }
+     ]
+    },
+    {
+     "id": "refunds",
+     "label": "Refund rule",
+     "stake": "can wait",
+     "question": "When do customers get a refund?",
+     "options": [
+      {
+       "text": "never"
+      },
+      {
+       "text": "in some cases (please say when)",
+       "detail": true
+      }
+     ]
+    },
+    {
+     "id": "invoices",
+     "label": "Invoices and tax",
+     "stake": "changes the price",
+     "question": "Should the site send invoices?",
+     "options": [
+      {
+       "text": "no"
+      },
+      {
+       "text": "yes, simple receipts"
+      },
+      {
+       "text": "yes, tax invoices"
+      }
+     ]
+    },
+    {
+     "id": "payment_failure",
+     "label": "Failed payments",
+     "stake": "can wait",
+     "question": "If a payment fails, should the order be kept?",
+     "options": [
+      {
+       "text": "no, cancel it"
+      },
+      {
+       "text": "yes, keep it so they can try again"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "accounts",
+   "name": "User accounts",
+   "opens_when": "people need to sign in",
+   "kinds": [
+    "login"
+   ],
+   "decisions": [
+    {
+     "id": "who_can_join",
+     "label": "Who can join",
+     "stake": "changes the price",
+     "question": "Who can create an account?",
+     "options": [
+      {
+       "text": "anyone"
+      },
+      {
+       "text": "only people you approve"
+      }
+     ]
+    },
+    {
+     "id": "sign_in",
+     "label": "Sign-in method",
+     "stake": "changes the price",
+     "question": "How should people sign in?",
+     "options": [
+      {
+       "text": "email and password"
+      },
+      {
+       "text": "a code sent to their phone"
+      },
+      {
+       "text": "their Google account"
+      }
+     ]
+    },
+    {
+     "id": "roles",
+     "label": "Roles and permissions",
+     "stake": "changes the price",
+     "question": "Do some people need extra rights, such as staff?",
+     "options": [
+      {
+       "text": "no"
+      },
+      {
+       "text": "yes (please say who and what)",
+       "detail": true
+      }
+     ]
+    },
+    {
+     "id": "account_deletion",
+     "label": "Account deletion",
+     "stake": "can wait",
+     "question": "Can people delete their own account?",
+     "options": [
+      {
+       "text": "yes"
+      },
+      {
+       "text": "they must ask you"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "personal",
+   "name": "Personal data",
+   "opens_when": "a form collects personal details",
+   "kinds": [
+    "order_form",
+    "booking",
+    "contact_form",
+    "login",
+    "form"
+   ],
+   "decisions": [
+    {
+     "id": "data_collected",
+     "label": "Details collected",
+     "stake": "changes the price",
+     "question": "Which details should people give?",
+     "options": [
+      {
+       "text": "name and phone number"
+      },
+      {
+       "text": "name, phone number and address"
+      },
+      {
+       "text": "other details (please list them)",
+       "detail": true
+      }
+     ]
+    },
+    {
+     "id": "data_access",
+     "label": "Who can see them",
+     "stake": "can wait",
+     "question": "Who may see those details?",
+     "options": [
+      {
+       "text": "only you"
+      },
+      {
+       "text": "you and others (please name them)",
+       "detail": true
+      }
+     ]
+    },
+    {
+     "id": "retention",
+     "label": "How long they are kept",
+     "stake": "can wait",
+     "question": "How long should those details be kept?",
+     "options": [
+      {
+       "text": "until the order or request is finished"
+      },
+      {
+       "text": "for a set time (please say how long)",
+       "detail": true
+      }
+     ]
+    },
+    {
+     "id": "consent",
+     "label": "Consent wording",
+     "stake": "can wait",
+     "question": "Do you have a privacy notice to show?",
+     "options": [
+      {
+       "text": "yes, you will send it"
+      },
+      {
+       "text": "no, a simple one is needed"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "content_language",
+   "name": "Content and language",
+   "opens_when": "the site has a catalogue, blog or several languages",
+   "kinds": [
+    "catalogue",
+    "languages"
+   ],
+   "decisions": [
+    {
+     "id": "languages",
+     "label": "Languages",
+     "stake": "changes the price",
+     "question": "Which languages should it be in?",
+     "options": [
+      {
+       "text": "English only"
+      },
+      {
+       "text": "more than one (please list them)",
+       "detail": true
+      }
+     ]
+    },
+    {
+     "id": "launch_items",
+     "label": "Items at launch",
+     "stake": "changes the price",
+     "question": "How many items or posts should be there on the first day?",
+     "options": [
+      {
+       "text": "up to 10"
+      },
+      {
+       "text": "more (please say how many)",
+       "detail": true
+      }
+     ]
+    },
+    {
+     "id": "updates",
+     "label": "Who updates it later",
+     "stake": "changes the price",
+     "question": "Who will add or change items later?",
+     "options": [
+      {
+       "text": "you"
+      },
+      {
+       "text": "the builder"
+      }
+     ]
+    },
+    {
+     "id": "rights",
+     "label": "Rights to images and text",
+     "stake": "can wait",
+     "question": "Do you own the photos and text, or have permission to use them?",
+     "options": [
+      {
+       "text": "yes, all of them"
+      },
+      {
+       "text": "not all of them (please say which)",
+       "detail": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "launch",
+   "name": "Launch and ownership",
+   "opens_when": "always, before launch",
+   "kinds": [],
+   "decisions": [
+    {
+     "id": "domain",
+     "label": "Domain and hosting",
+     "stake": "changes the price",
+     "question": "Do you already have a web address and hosting?",
+     "options": [
+      {
+       "text": "yes (please share the address)",
+       "detail": true
+      },
+      {
+       "text": "no, please arrange it in your name"
+      }
+     ]
+    },
+    {
+     "id": "maintenance",
+     "label": "Maintenance",
+     "stake": "changes the price",
+     "question": "Who looks after it once it is live?",
+     "options": [
+      {
+       "text": "you"
+      },
+      {
+       "text": "the builder (please say for how long)",
+       "detail": true
+      }
+     ]
+    },
+    {
+     "id": "logins",
+     "label": "Who holds the logins",
+     "stake": "can wait",
+     "question": "Who should hold the passwords and accounts?",
+     "options": [
+      {
+       "text": "only you"
+      },
+      {
+       "text": "you and the builder"
+      }
+     ]
+    },
+    {
+     "id": "handover",
+     "label": "Handover of code and files",
+     "stake": "can wait",
+     "question": "What do you want to receive at the end?",
+     "options": [
+      {
+       "text": "only the live site"
+      },
+      {
+       "text": "the live site and all files and code"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
