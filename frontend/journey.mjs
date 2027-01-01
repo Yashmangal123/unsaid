@@ -77,7 +77,7 @@ await p.getByRole("button", { name: /^Go through 12 smaller details/ }).click();
 await p.waitForSelector("text=Smaller detail 1 of 12");
 
 // The message, then a reply after the page was closed
-await p.click("nav button:has-text('Send and finish')");
+await p.getByRole("button", { name: "Next: send 3 questions" }).click();
 await press("Copy message");
 const message = await copied();
 assert(message.includes("1. When someone uses the order form") && message.includes("3. What matters most") && !message.includes("4."));
@@ -122,13 +122,52 @@ await press("See what is left");
 await p.waitForSelector("summary:has-text('Online payment')"); // opened by the reply
 await card("Who approves");
 
-// The same request again, then start over
-await p.click("nav button:has-text('Paste')");
-await press("Review again");
-await guesses("7 guesses");
-await p.click("nav button:has-text('Paste')");
+// The steps are not links. The logo, Back, Next and the browser's own buttons move between them
+const home = () => press("Unsaid, home");
+const at = (t) => p.waitForSelector(`nav li[aria-current]:has-text("${t}")`);
+assert.equal(await p.locator("nav button, nav a").count(), 0);
+await home();
+await at("Paste");
+await press("Continue");
+await guesses("3 guesses"); // going home loses nothing
+await p.goBack();
+await at("Paste");
+await p.goForward();
+await at("What they missed");
+
+// The client changes their message: other answers stay, and the new words win over an old answer
+const editText = async (change) => {
+  await press("Edit the client's message");
+  await p.fill("#message", change(await p.inputValue("#message")));
+  await press("Save");
+};
+await editText(() => "hello");
+await p.waitForSelector("text=could not find a project request");
+await press("Cancel");
+await p.click("button.proof:has-text('pickles page')");
+await p.waitForSelector("button.proof.struck");
+await editText((t) => `Hello again! ${t.replace("ASAP", "by 20 March")}`);
+await p.waitForSelector(".line:has-text('Deadline'):has-text('20 March')");
+assert.equal(await p.locator("button.proof.struck").innerText(), "pickles page");
+assert(await p.locator(".line:has-text('Visual style'):has-text('white and green')").count());
+await press("Edit the client's message");
+await shot("3b-edit");
+await press("Cancel");
+
+// A new message on the first page replaces the review only when asked. Then start over and repeat the same request
+await home();
+await press("Cricket turf");
+await press("Keep current review");
+await p.waitForSelector(".line:has-text('20 March')");
+await home();
 await press("Start over");
 assert.equal(await p.inputValue("#request"), "");
+await p.goBack();
+await p.waitForSelector("#request"); // no review left to go back to
+await press("Pickle shop");
+await press("Find what they missed");
+await guesses("7 guesses");
+await home();
 
 // Markup in a message is shown as text, and unused sentences are marked
 await p.fill("#request", "Build a site. <img src=x onerror=alert(1)> My uncle had a bakery for many years.");
@@ -141,8 +180,11 @@ assert(await p.locator(".unread").count());
 await p.route("**/api/**", (r) => r.abort());
 await press("Ask the client");
 await p.waitForSelector("text=Could not reach the server");
-await p.click("nav button:has-text('Paste')");
-await press("Review again");
+await editText((t) => `${t} More.`);
+await p.waitForSelector(".message >> text=Could not reach the server");
+await press("Back to message");
+await press("Cricket turf");
+await press("Find what they missed");
 await p.waitForSelector("text=Could not reach the server");
 
 // A phone, the keyboard only, and damaged saved data
@@ -165,7 +207,7 @@ await phone.waitForSelector("text=Gap 2 of 7");
 const fits = () => phone.evaluate(() => document.documentElement.scrollWidth <= 375);
 assert(await fits());
 await phone.screenshot({ path: `${shots}/5-phone.png`, fullPage: true });
-await phone.click("nav button:has-text('Send and finish')");
+await phone.click("button:has-text('Next:')");
 assert(await fits());
 await phone.screenshot({ path: `${shots}/6-phone-finish.png`, fullPage: true });
 

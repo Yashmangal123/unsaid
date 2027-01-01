@@ -35,7 +35,7 @@ export default function QuestionCard({ d, place, choice, saving, onAsk, onTold, 
   const guess = () => use((o, t) => onGuess(!o ? t : t && o.replace ? t : t ? `${o.said}: ${t}` : o.said));
 
   return (
-    <section className="card" aria-labelledby="card-title">
+    <section className="card" aria-labelledby="card-title" aria-busy={saving}>
       <div className="card-top">
         <span>{place}</span>
         {!settled && <span className="stake">This {d.stake}</span>}
@@ -83,7 +83,7 @@ export default function QuestionCard({ d, place, choice, saving, onAsk, onTold, 
       )}
 
       <div className="card-nav">
-        <button type="button" className="link" onClick={onBack} disabled={!onBack}>Back</button>
+        <button type="button" className="link" onClick={onBack} disabled={!onBack}>Previous</button>
         {(choice.asked || answer || d.guess) && <button type="button" className="link" onClick={onUndo}>Clear my choice</button>}
         <button type="button" className="link" onClick={onNext}>Skip</button>
       </div>

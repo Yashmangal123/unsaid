@@ -33,17 +33,39 @@ export default function App() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [updateError, setUpdateError] = useState("");
+  const [back, setBack] = useState(false); // which way the last move went, so the page slides in from that side
   const latest = useRef(0);
+  const here = useRef({});
+  here.current = { step, review };
 
   useEffect(() => {
     if (draft || review) storage.save({ draft, review, step, edits, sent, extra, removed, brief });
   }, [draft, review, step, edits, sent, extra, removed, brief]);
 
-  const go = (next) => { setStep(next); setUpdateError(""); window.scrollTo(0, 0); };
+  const show = (next) => {
+    const at = (id) => STEPS.findIndex(([x]) => x === id);
+    setBack(at(next) < at(here.current.step));
+    setStep(next);
+    setUpdateError("");
+    window.scrollTo(0, 0);
+  };
+  const go = (next) => {
+    if (next !== here.current.step) history.pushState({ step: next }, "");
+    show(next);
+  };
+  // The browser's own Back and Forward buttons move between steps too.
+  useEffect(() => {
+    history.replaceState({ step: here.current.step }, "");
+    const pop = (e) => e.state?.step && show(here.current.review ? e.state.step : "paste");
+    addEventListener("popstate", pop);
+    return () => removeEventListener("popstate", pop);
+  }, []);
+
   const reset = () => { latest.current++; setEdits(EMPTY); setSent(null); setExtra([]); setRemoved([]); setBrief(null); setError(""); };
 
   async function start(e) {
     e.preventDefault();
+    if (review && !changed) return go("review");
     if (!draft.trim()) {
       setError("Paste the client's message first, or try one of the examples.");
       return;
@@ -81,6 +103,23 @@ export default function App() {
     }
   }
 
+  // The client changed their message. Answers stay, unless the new words speak about the same decision.
+  async function editMessage(text) {
+    const data = await post("/api/review", { text });
+    const renewed = new Set(data.result.points.filter((p) => !review.text.includes(p.quote)).map((p) => p.decision));
+    const keep = (o) => Object.fromEntries(Object.entries(o).filter(([id]) => !renewed.has(id)));
+    const struck = edits.struck.flatMap(([a, b]) => {
+      const at = data.text.indexOf(review.text.slice(a, b));
+      return at < 0 ? [] : [[at, at + b - a]];
+    });
+    const next = { ...edits, struck, answers: keep(edits.answers), guesses: keep(edits.guesses) };
+    const result = await post("/api/assess", { text: data.text, proposals: data.proposals, ...next });
+    latest.current++;
+    setEdits(next);
+    setReview({ ...data, result });
+    setDraft(data.text);
+  }
+
   async function readReply(reply, keys) {
     try {
       const { answers, problems } = await post("/api/reply", { reply, keys });
@@ -112,14 +151,12 @@ export default function App() {
     <div className={`app on-${step}`}>
       <header className="top">
         <div className="wrap">
-          <Logo />
+          <Logo onClick={() => go("paste")} />
           <nav aria-label="Steps">
             <ol>
               {STEPS.map(([id, name], i) => (
-                <li key={id}>
-                  <button type="button" disabled={!review && id !== "paste"} aria-current={step === id ? "step" : undefined} onClick={() => go(id)}>
-                    <span>{i + 1}</span> {name}
-                  </button>
+                <li key={id} aria-current={step === id ? "step" : undefined} className={i < STEPS.findIndex(([x]) => x === step) ? "past" : undefined}>
+                  <span>{i + 1}</span> {name}
                 </li>
               ))}
             </ol>
@@ -130,6 +167,7 @@ export default function App() {
       <main className="wrap">
         {updateError && <p className="error" role="alert">{updateError}</p>}
 
+        <div key={step} className={`page ${back ? "back" : ""}`}>
         {step === "paste" && (
           <div className="start">
           <form className="paste" onSubmit={start} noValidate>
@@ -139,10 +177,13 @@ export default function App() {
               placeholder="Paste an email or chat message" onChange={(e) => { setDraft(e.target.value); setError(""); }} />
             {draft.length > MAX * 0.9 && <p className="why">{MAX - draft.length} characters left.</p>}
             {error && <p className="error" role="alert">{error}</p>}
-            {changed && <p className="note">Reviewing again clears your answers.</p>}
+            {changed && <p className="note">A new message replaces your current review.</p>}
             <div className="actions">
-              <button type="submit" className="main" disabled={busy}>{busy ? "Reading the message…" : review ? "Review again" : "Find what they missed"}</button>
-              {review && <button type="button" className="plain" onClick={startOver}>Start over</button>}
+              {review && !changed
+                ? <button type="button" className="main" onClick={() => go("review")}>Continue</button>
+                : <button type="submit" className={`main ${busy ? "busy" : ""}`} disabled={busy}>{busy ? "Reading the message…" : "Find what they missed"}</button>}
+              {changed && <button type="button" className="plain" disabled={busy} onClick={() => { setDraft(review.text); setError(""); go("review"); }}>Keep current review</button>}
+              {review && !changed && <button type="button" className="plain" onClick={startOver}>Start over</button>}
             </div>
             <p className="examples"><span>Examples</span>
               {EXAMPLES.map(([name, text]) => (
@@ -161,12 +202,16 @@ export default function App() {
           </div>
         )}
 
-        {step === "review" && <StepReview review={review} edits={edits} saving={saving} update={update} onFinish={() => go("finish")} />}
+        {step === "review" && (
+          <StepReview key={review.text} review={review} edits={edits} saving={saving} update={update} onEdit={editMessage}
+            onBack={() => go("paste")} onFinish={() => go("finish")} />
+        )}
 
         {step === "finish" && (
           <StepFinish r={review.result} asked={asked} sent={sent} setSent={setSent} onReply={readReply} extra={extra} setExtra={setExtra}
-            removed={removed} setRemoved={setRemoved} brief={brief} setBrief={setBrief} onContinue={() => go("review")} />
+            removed={removed} setRemoved={setRemoved} brief={brief} setBrief={setBrief} onBack={() => go("review")} onNew={startOver} />
         )}
+        </div>
       </main>
     </div>
   );

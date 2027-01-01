@@ -1,12 +1,14 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { clientLink, withLink } from "./link.js";
 import CopyButton from "./CopyButton.jsx";
 
 const EDITED = "\n\nEdited by the builder after the review.";
 
-export default function StepFinish({ r, asked, sent, setSent, onReply, extra, setExtra, removed, setRemoved, brief, setBrief, onContinue }) {
+export default function StepFinish({ r, asked, sent, setSent, onReply, extra, setExtra, removed, setRemoved, brief, setBrief, onBack, onNew }) {
   const [reply, setReply] = useState("");
   const [notes, setNotes] = useState(null);
+  const heading = useRef(null);
+  useEffect(() => heading.current.focus({ preventScroll: true }), []);
   const [item, setItem] = useState("");
   const shownKeys = r.questions.map((q) => q.key);
   const keys = sent?.keys ?? shownKeys;
@@ -30,9 +32,14 @@ export default function StepFinish({ r, asked, sent, setSent, onReply, extra, se
   }
 
   return (
+    <>
+    <div className="pager">
+      <button type="button" className="plain" onClick={onBack}>Back to gaps</button>
+      <button type="button" className="plain" onClick={onNew}>New request</button>
+    </div>
     <div className="finish">
       <section className="chat">
-        <h2>Ask the client</h2>
+        <h2 tabIndex={-1} ref={heading}>Ask the client</h2>
         {r.client_message ? (
           <>
             <p className="why">
@@ -58,7 +65,7 @@ export default function StepFinish({ r, asked, sent, setSent, onReply, extra, se
           <div className="notes" role="status">
             {notes.count > 0 && (
               <p className="success"><b>{notes.count} {notes.count === 1 ? "answer" : "answers"} added. {r.guess_count === 0 ? "No guesses left." : `${r.guess_count} ${r.guess_count === 1 ? "guess" : "guesses"} left.`}</b>{" "}
-                {r.guess_count > 0 && <button type="button" className="link" onClick={onContinue}>See what is left</button>}</p>
+                {r.guess_count > 0 && <button type="button" className="link" onClick={onBack}>See what is left</button>}</p>
             )}
             {notes.problems.map((p) => <p key={p} className="error">{p}</p>)}
           </div>
@@ -100,5 +107,6 @@ export default function StepFinish({ r, asked, sent, setSent, onReply, extra, se
         </form>
       </section>
     </div>
+    </>
   );
 }

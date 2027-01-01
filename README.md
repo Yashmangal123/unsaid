@@ -32,6 +32,8 @@ Google uses free-tier Gemini requests to improve its products. Use a paid-tier k
 
 ## What it does
 
+The steps go in order, with Back and Next. The logo returns to the first page and keeps your work.
+
 **Step 1, Paste.** Paste the client's message.
 
 **Step 2, What they missed**
@@ -40,6 +42,7 @@ Google uses free-tier Gemini requests to improve its products. Use a paid-tier k
 - Takes you through the gaps one at a time and says why each one matters. For each, you ask the client, record what the client told you, or write your own guess. A guess is marked as yours and still counts.
 - Opens smaller details only when they matter: orders, online payment, accounts, personal data, content and language, launch.
 - Lets you test the proof. Click a marked phrase to cross it out, and the label that relied on it changes at once.
+- **Edit** changes the client's message if they change their mind. Other answers stay. New wording about a decision replaces an old answer to it.
 
 **Step 3, Send and finish**
 - Writes a client message with at most five questions, most urgent first. The client can type "1B, 2A 14 February" or open the link and tap the answers.
