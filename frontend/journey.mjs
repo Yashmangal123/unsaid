@@ -8,14 +8,14 @@ const url = process.argv[2] || "http://localhost:8000";
 const shots = mkdtempSync(`${tmpdir()}/unsaid-`);
 const errors = [];
 const browser = await chromium.launch({ channel: "chrome", args: process.getuid?.() === 0 ? ["--no-sandbox"] : [] });
-const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, permissions: ["clipboard-read", "clipboard-write"] });
+const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce", permissions: ["clipboard-read", "clipboard-write"] });
 const p = await context.newPage();
 p.setDefaultTimeout(8000);
 p.on("pageerror", (e) => errors.push(e.message));
 p.on("dialog", (d) => d.accept());
 
 const guesses = (t) => p.waitForFunction((t) => document.querySelector(".big")?.innerText === t, t);
-const card = (t) => p.waitForFunction((t) => document.querySelector(".card h2")?.innerText.startsWith(t), t).catch(async () => { throw new Error(`Expected the card "${t}" but saw: ${await p.locator(".card").innerText()}`); });
+const card = (t) => p.waitForFunction((t) => document.querySelector(".card .topic, .card h2")?.innerText.startsWith(t), t).catch(async () => { throw new Error(`Expected the card "${t}" but saw: ${await p.locator(".card").innerText()}`); });
 const shot = (name, fullPage = true) => p.screenshot({ path: `${shots}/${name}.png`, fullPage });
 const copied = () => p.evaluate(() => navigator.clipboard.readText());
 const press = (name) => p.getByRole("button", { name, exact: true }).click();
@@ -35,8 +35,9 @@ await press("Find what they missed");
 await guesses("7 guesses");
 await card("How features behave");
 await shot("2-question");
-await press("Ask the client this");
+await press("Ask the client");
 await card("Deadline");
+await press("I have an answer");
 await p.getByLabel("by a fixed date").check();
 await press("The client told me this");
 await p.waitForSelector("text=Add the detail");
@@ -44,10 +45,11 @@ await p.fill("#detail", "14 February");
 await press("The client told me this");
 await guesses("6 guesses");
 await card("What “done” means");
-await press("Ask the client this");
+await press("Ask the client");
 await card("Who approves");
 await press("Skip for now");
 await card("Visual style");
+await press("I have an answer");
 await p.getByLabel("something else").check();
 await press("This is my guess");
 await p.waitForSelector("text=Type the answer first.");
@@ -57,7 +59,7 @@ await card("Technical limits");
 await guesses("6 guesses"); // a guess still counts
 await press("Skip for now");
 await card("Purpose and audience");
-await press("Ask the client this");
+await press("Ask the client");
 await card("That was the last gap");
 await shot("3-done");
 
@@ -116,14 +118,14 @@ assert(await p.locator(".unread").count());
 
 // The server cannot be reached
 await p.route("**/api/**", (r) => r.abort());
-await press("Ask the client this");
+await press("Ask the client");
 await p.waitForSelector("text=Could not reach the server");
 await p.click("nav button:has-text('Paste')");
 await press("Review again");
 await p.waitForSelector("text=Could not reach the server");
 
 // A phone, the keyboard only, and damaged saved data
-const phone = await (await browser.newContext({ viewport: { width: 375, height: 740 } })).newPage();
+const phone = await (await browser.newContext({ viewport: { width: 375, height: 740 }, reducedMotion: "reduce" })).newPage();
 phone.on("pageerror", (e) => errors.push(e.message));
 await phone.addInitScript(() => localStorage.setItem("unsaid-v2", "{broken"));
 await phone.goto(url);

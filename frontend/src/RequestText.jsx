@@ -29,9 +29,10 @@ export default function RequestText({ text, points, struck, unread, active, onTo
     const phrase = text.slice(start, s.end);
     const isStruck = s.type === "Struck";
     const lit = active && points.some((p) => p.decision === active && p.start < s.end && p.end > s.start);
+    // Punctuation stays on the same line as the phrase before it.
+    const tail = text.slice(s.end).match(/^[.,;:!?)]+/)?.[0] ?? "";
     out.push(
-      <button
-        key={start}
+      <span key={start} className="keep"><button
         type="button"
         className={`proof ${s.type.toLowerCase()} ${lit ? "lit" : ""}`}
         aria-pressed={isStruck}
@@ -40,9 +41,9 @@ export default function RequestText({ text, points, struck, unread, active, onTo
         onClick={() => onToggle([s.start, s.end], isStruck)}
       >
         {phrase}
-      </button>,
+      </button>{tail}</span>,
     );
-    at = s.end;
+    at = s.end + tail.length;
   }
   plain(at, text.length);
   return <p className="request">{out}</p>;

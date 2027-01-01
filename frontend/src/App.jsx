@@ -108,11 +108,10 @@ export default function App() {
   const asked = review ? review.result.decisions.filter((d) => edits.ask.includes(d.id) && d.status !== "Confirmed").length : 0;
 
   return (
-    <>
-      <header className={`top ${step === "paste" ? "" : "slim"}`}>
+    <div className={`app on-${step}`}>
+      <header className="top">
         <div className="wrap">
           <h1><span>Un</span>said</h1>
-          {step === "paste" && <p>Your client left things out. Find them before you start, and get them answered.</p>}
           <nav aria-label="Steps">
             <ol>
               {STEPS.map(([id, name], i) => (
@@ -133,9 +132,10 @@ export default function App() {
         {step === "paste" && (
           <div className="start">
           <form className="paste" onSubmit={start} noValidate>
-            <label htmlFor="request">What did the client write?</label>
-            <textarea id="request" rows={8} value={draft} maxLength={MAX} aria-describedby="request-help" aria-invalid={!!error}
-              placeholder="Paste the email or chat message here" onChange={(e) => { setDraft(e.target.value); setError(""); }} />
+            <h2>What did your client leave out?</h2>
+            <label htmlFor="request">Paste their message</label>
+            <textarea id="request" rows={7} value={draft} maxLength={MAX} aria-describedby="request-help" aria-invalid={!!error}
+              placeholder="Hi! I need a nice website…" onChange={(e) => { setDraft(e.target.value); setError(""); }} />
             {draft.length > MAX * 0.9 && <p className="why">{MAX - draft.length} characters left.</p>}
             {error && <p className="error" role="alert">{error}</p>}
             {changed && <p className="note">You changed the message. Reviewing it again clears your answers and guesses.</p>}
@@ -168,6 +168,6 @@ export default function App() {
         )}
       </main>
       <footer className="wrap why">Unsaid can miss things or misread a phrase. Read the brief before you send it.</footer>
-    </>
+    </div>
   );
 }
