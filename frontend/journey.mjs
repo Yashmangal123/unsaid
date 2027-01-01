@@ -148,7 +148,7 @@ await p.waitForSelector("text=Could not reach the server");
 // A phone, the keyboard only, and damaged saved data
 const phone = await (await browser.newContext({ viewport: { width: 375, height: 740 }, reducedMotion: "reduce" })).newPage();
 phone.on("pageerror", (e) => errors.push(e.message));
-await phone.addInitScript(() => localStorage.setItem("unsaid-v2", "{broken"));
+await phone.addInitScript(() => localStorage.setItem("unsaid-v3", "{broken"));
 await phone.goto(url);
 await phone.focus("#request");
 await phone.keyboard.type("Booking page for our cricket turf, 6 am to 11 pm, live by 20 January, 25,000 rupees.");
@@ -168,6 +168,24 @@ await phone.screenshot({ path: `${shots}/5-phone.png`, fullPage: true });
 await phone.click("nav button:has-text('Send and finish')");
 assert(await fits());
 await phone.screenshot({ path: `${shots}/6-phone-finish.png`, fullPage: true });
+
+// Work saved by an older version: the message survives, and the page is never empty
+const old = await (await browser.newContext()).newPage();
+old.on("pageerror", (e) => errors.push(e.message));
+await old.goto(url);
+const review = { text: "A shop site", mode: "basic", proposals: [], result: { decisions: [], guess_count: 0 } }; // no "builders" or "fits"
+const openWith = async (key) => {
+  await old.evaluate(([k, v]) => { localStorage.clear(); localStorage.setItem(k, JSON.stringify(v)); }, [key, { draft: "A shop site", review, step: "review" }]);
+  await old.reload();
+};
+await openWith("unsaid-v2");
+assert.equal(await old.inputValue("#request"), "A shop site");
+await openWith("unsaid-v3");
+await old.click("text=Start the review again");
+await old.waitForSelector("#request");
+assert.equal(await old.inputValue("#request"), "A shop site");
+await old.click("button:has-text('Find what they missed')");
+await old.waitForSelector(".card");
 
 await browser.close();
 assert.deepEqual(errors, []);

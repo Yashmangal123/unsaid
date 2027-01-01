@@ -223,3 +223,6 @@ pre { font: inherit; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; 
   .chat .bubble.out { margin-left: 0; } .chat .bubble.in { margin-right: 0; }
   .doc { padding: 20px 18px; }
 }
+
+.recover { padding-top: 64px; }
+.recover p { margin: 12px 0 20px; }
