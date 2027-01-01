@@ -12,7 +12,7 @@ const DONE = "@core-done";
 const INTRO = "@intro";
 const SMALL_DONE = "@small-done";
 
-export default function StepReview({ review, edits, saving, update, onEdit, onBack, onFinish }) {
+export default function StepReview({ review, edits, saving, update, onEdit, onFinish }) {
   const r = review.result;
   const core = r.decisions.filter((d) => !d.pack);
   const gaps = core.filter(isGap).sort(byOrder);
@@ -87,7 +87,6 @@ export default function StepReview({ review, edits, saving, update, onEdit, onBa
   return (
     <>
       <div className="pager">
-        <button type="button" className="plain" onClick={onBack}>Back to request</button>
         <button type="button" onClick={onFinish}>Next: {toAsk ? `send ${toAsk} ${toAsk === 1 ? "question" : "questions"}` : "write the message"}</button>
       </div>
       <section className="count">

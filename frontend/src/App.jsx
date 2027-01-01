@@ -182,7 +182,7 @@ export default function App() {
 
         {step === "review" && (
           <StepReview key={review.text} review={review} edits={edits} saving={saving} update={update} onEdit={editMessage}
-            onBack={() => go("paste")} onFinish={() => go("finish")} />
+            onFinish={() => go("finish")} />
         )}
 
         {step === "finish" && (
