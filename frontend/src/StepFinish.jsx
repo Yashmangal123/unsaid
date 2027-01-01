@@ -42,10 +42,10 @@ export default function StepFinish({ r, asked, sent, setSent, onReply, extra, se
         <h2 tabIndex={-1} ref={heading}>Ask the client</h2>
         {r.client_message ? (
           <>
-            <p className="why">
-              {asked > 5 && `The 5 most urgent of your ${asked} questions.`}
-            </p>
-            <div className="bubble out"><pre tabIndex={0} aria-label="Message for the client">{message}</pre></div>
+            <details className="questions">
+              <summary>Questions for the client <span>({r.questions.length})</span></summary>
+              <div className="bubble out"><pre tabIndex={0} aria-label="Questions for the client">{r.client_message}</pre></div>
+            </details>
             <div className="right">
               <a className="link" href={clientLink(shownKeys)} target="_blank" rel="noreferrer">Preview client page</a>
               <CopyButton text={message} onCopied={() => { setSent({ keys: shownKeys, text: r.client_message }); setNotes(null); }}>Copy message</CopyButton>
